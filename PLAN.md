@@ -6,7 +6,7 @@
 
 **Authors' code (reference only):** https://github.com/ZJLAB-AMMI/LLM4Teach
 
-**Presentation + viva slot:** Dec 8–11, 2026. Target: all results, slides and rehearsal done by **Dec 6**.
+**Presentation + viva slot:** **Tuesday, Dec 9, 2026, 1:15 pm** (booked). Target: all results, slides and rehearsal done by **Dec 6**.
 
 This is a living document. Update the phase checkboxes, the deviations log (§9) and the critique log (§11) as we go.
 
@@ -42,10 +42,12 @@ This is a living document. Update the phase checkboxes, the deviations log (§9)
 
 | Topic | Decision |
 |---|---|
-| Scope | The 4 MiniGrid tasks, plus **Habitat Nav&Pick under WSL2** (professor's suggestion, Nov 9). An early feasibility check (Phase 0b) decides whether Habitat stays; MiniGrid comes first. |
-| Novelty | The professor isn't sure a smaller-model size sweep alone is novel, unless it brings better results or an improvement. We'll propose one targeted improvement (§12) at office hours on Nov 10. |
+| Scope | The 4 MiniGrid tasks, plus **Habitat Nav&Pick on the NEU compute cluster** (Linux). The professor offered to arrange access on Nov 10, replacing the WSL2 idea. MiniGrid comes first. |
+| Novelty | Office hours, Nov 10: weighted distillation is common. The current plan counts as a meaningful contribution, but at **workshop level, not conference level**. Literature check in §12. |
 | Teacher LLM | Local open instruct models on the RTX 3080 (10 GB) via Hugging Face `transformers`. They're free and expose logits. The largest model runs in 4-bit. |
-| Generalization dataset | MiniGrid **KeyCorridor**, a standard library task the authors did not use. It has multiple rooms and the mission is "pick up the ball". |
+| Generalization dataset | MiniGrid **KeyCorridor** (**approved by the professor, Nov 10**). It's a standard library task the authors did not use, with multiple rooms and the mission "pick up the ball". |
+| Teacher LLM family | Qwen3 at 1.7B, 4B and 8B (one family, so size is the only variable). Confirm against the model cards before downloading. |
+| Communication | The professor invites questions on Campuswire at any time. |
 | Coding split | **Hybrid.** Claude builds environments, parser, options, LLM teacher, baselines, experiment and plotting scripts. **You write the PPO update, the distillation loss and the λ schedule**, against tests Claude provides. |
 | Repo | `llm4teach/` (this folder), git, private GitHub repo |
 
@@ -125,7 +127,7 @@ For the [YOU] files, Claude writes the function signatures, docstrings with the 
 | # | Dates | Work | Done when |
 |---|---|---|---|
 | 0 | Nov 9–10 | Setup: venv, PyTorch (CUDA), gymnasium, minigrid, transformers; git + private GitHub repo | GPU visible from PyTorch; a MiniGrid env renders; first commit pushed |
-| 0b | Nov 10–12 | Habitat feasibility check in WSL2: install habitat-sim and habitat-lab, render a rearrangement scene headless on the GPU, measure steps per second, and look for pre-trained Navigate/Pick skill checkpoints | Go/no-go on Habitat recorded in §9, with an estimated run time |
+| 0b | Nov 10–14 | Habitat feasibility check on the NEU cluster (once the professor arranges access): install habitat-sim and habitat-lab, run a rearrangement scene headless on a cluster GPU, measure steps per second, and look for pre-trained Navigate/Pick skill checkpoints | Go/no-go on Habitat recorded in §9, with an estimated run time |
 | 1 ✅ Nov 9 | Nov 10–13 | 4 DoorKey environments matching the authors' specs, historical observation, c(s) parser, 5 options with A*. A scripted "oracle" planner over the options checks that every task is solvable. | Oracle succeeds about 100% on all 4 tasks; parser output looks right |
 | 2 | Nov 12–15 | LLM teacher: pick the 3 model sizes, CoT prompt, soft probabilities by sampling and by logits, prompt cache. Run **LLM solely** on 500 seeds per task. | First reproduction numbers vs Table 3's "LLM solely" rows |
 | 3 | Nov 14–19 | Student model, buffer and GAE (Claude). **PPO update, distillation loss and λ schedule (you).** Then Baseline RL, LLM4Teach and Hierarchical RL. | Tests pass. LLM4Teach clearly learns SimpleDoorKey in a smoke run. |
@@ -274,3 +276,24 @@ The code differs from the paper in ways that matter. We follow the **code** for 
 - This targets the schedule fragility in Fig. 7. The authors themselves suggest picking i1 when the KL term converges, so this automates their heuristic.
 
 **How it's tested:** the teacher-size sweep becomes the testbed. The hypothesis is that the improvement helps more as the teacher gets weaker. That reframes the sweep from "same thing, smaller model" into "making small LLM teachers usable".
+
+### 12a. Literature check (Nov 10): what already exists
+
+Abstracts checked. Read the full papers before citing details.
+
+| Prior work | What it does | Overlap with us |
+|---|---|---|
+| Shoaeinaeini & Harrison, *Guiding RL Using Uncertainty-Aware LLMs* ([arXiv 2411.14457](https://arxiv.org/abs/2411.14457), 2024 preprint) | Scales a fine-tuned LLM's influence on RL by its uncertainty (MC dropout, average entropy) through policy shaping. Run on **MiniGrid**. | **Candidate A's core idea.** Uncertainty-scaled LLM guidance on MiniGrid. |
+| Bhatta et al., *ULPS: Uncertainty-Aware LLM-Guided Policy Shaping* ([arXiv 2606.06673](https://arxiv.org/abs/2606.06673), IEEE CAI 2026) | Entropy-based blending of a calibrated (fine-tuned BERT) LLM prior with PPO, on MiniGrid UnlockPickup | Same idea again, applied to PPO |
+| Shenfeld et al., *TGRL* ([ICML 2023](https://proceedings.mlr.press/v202/shenfeld23a.html)) | Automatically balances imitating a suboptimal teacher against RL reward | **Candidate B (adaptive λ).** Already solved, in a general form. |
+| *When to ASK* ([arXiv 2604.02226](https://arxiv.org/html/2604.02226), 2026) | Queries a language model only when the agent is uncertain | Gating LLM help by uncertainty, on the student's side |
+| Da Silva et al., *RCMP* ([AAAI 2020](https://ojs.aaai.org/index.php/AAAI/article/view/6036)) | Asks for advice when the student's epistemic uncertainty is high | Classic uncertainty-aware advising |
+
+**Verdict.** The professor was right. "Weight LLM guidance by its confidence" is not novel, and adaptive teacher weighting (TGRL) isn't either.
+
+**What we have not found anywhere yet:**
+1. **Teacher scale:** how LLM4Teach-style distillation behaves as the teacher shrinks, with zero-shot instruct models of 1.7B, 4B and 8B (no fine-tuning), against a **no-LLM control** (random options). This answers "how good does the teacher need to be, and when does a bad teacher hurt?"
+2. **Self-consistency confidence inside the distillation loss:** prior work uses MC dropout on fine-tuned small models for policy shaping. We would use repeated-sampling agreement from a generative LLM, which works with any LLM, including API-only ones.
+3. **Failure attribution:** separating LLM errors from interface errors (the description and the skills). Phase 1 already shows that lava failures come mostly from the skills, not the LLM.
+
+**Reframed contribution (workshop-level, as the professor said):** an empirical study of *when a small LLM teacher helps*. The axes are teacher scale, a no-LLM control, and confidence weighting as one arm, compared against the closest prior methods in related work. The claim stays honest and the experiments stay the same.
