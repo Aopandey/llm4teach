@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# Model weights and caches (large; re-downloadable)
+models/
+hf_cache/
+*.safetensors
+*.bin
+*.gguf
+
+# Training outputs (large). Small summary CSVs and final figures are committed explicitly.
+results/runs/
+results/checkpoints/
+*.pt
+events.out.tfevents.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

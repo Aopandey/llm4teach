@@ -1,0 +1,13 @@
+# Install PyTorch first, from the CUDA index (see README):
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+gymnasium==1.4.0
+minigrid==3.2.0
+transformers==5.22.2
+accelerate==1.15.0
+bitsandbytes==0.50.2
+numpy==2.5.4
+pandas==3.1.1
+matplotlib==3.11.2
+tensorboard==2.21.0
+tqdm==4.70.1
+pytest==9.2.0
