@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm4teach"
+version = "0.1.0"
+description = "From-scratch re-implementation of LLM4Teach (Zhou et al., IJCAI 2024) with small local LLM teachers"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["llm4teach*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

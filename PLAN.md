@@ -126,7 +126,7 @@ For the [YOU] files, Claude writes the function signatures, docstrings with the 
 |---|---|---|---|
 | 0 | Nov 9–10 | Setup: venv, PyTorch (CUDA), gymnasium, minigrid, transformers; git + private GitHub repo | GPU visible from PyTorch; a MiniGrid env renders; first commit pushed |
 | 0b | Nov 10–12 | Habitat feasibility check in WSL2: install habitat-sim and habitat-lab, render a rearrangement scene headless on the GPU, measure steps per second, and look for pre-trained Navigate/Pick skill checkpoints | Go/no-go on Habitat recorded in §9, with an estimated run time |
-| 1 | Nov 10–13 | 4 DoorKey environments matching the authors' specs, historical observation, c(s) parser, 5 options with A*. A scripted "oracle" planner over the options checks that every task is solvable. | Oracle succeeds about 100% on all 4 tasks; parser output looks right |
+| 1 ✅ Nov 9 | Nov 10–13 | 4 DoorKey environments matching the authors' specs, historical observation, c(s) parser, 5 options with A*. A scripted "oracle" planner over the options checks that every task is solvable. | Oracle succeeds about 100% on all 4 tasks; parser output looks right |
 | 2 | Nov 12–15 | LLM teacher: pick the 3 model sizes, CoT prompt, soft probabilities by sampling and by logits, prompt cache. Run **LLM solely** on 500 seeds per task. | First reproduction numbers vs Table 3's "LLM solely" rows |
 | 3 | Nov 14–19 | Student model, buffer and GAE (Claude). **PPO update, distillation loss and λ schedule (you).** Then Baseline RL, LLM4Teach and Hierarchical RL. | Tests pass. LLM4Teach clearly learns SimpleDoorKey in a smoke run. |
 | 4 | Nov 19–26 | Main runs in the background: 4 tasks × 3 methods × 3 seeds. Fig. 4 ablation. | Fig. 3, Table 3 and Fig. 4 reproductions drafted |
@@ -167,8 +167,61 @@ For the [YOU] files, Claude writes the function signatures, docstrings with the 
 | Max grad norm | 0.5 |
 | GAE λ | Not reported for MiniGrid. Use 0.95 (the Habitat value). |
 
+## 8b. Findings from the authors' released code (read Nov 9)
+
+The code differs from the paper in ways that matter. We follow the **code** for environment specs (it produced their numbers) and note every difference.
+
+**Environments (env/)**
+- **Grid and rooms:** the grid is `maxRoomSize` × `maxRoomSize` (10×10). The room size is drawn uniformly from 5–10 on each axis, anchored at the top-left. Episodes are capped at `max_steps = 150`. **The agent's view is only 3×3**; MiniGrid's default is 7.
+- **SimpleDoorKey:** 1 locked door of a random color on a random wall, plus 1 key of the same color.
+- **ColoredDoorKey:** the door is always blue. There are exactly 2 keys, one blue and one red. Neither key is placed in the cell in front of the door.
+- **LavaDoorKey:** SimpleDoorKey plus **1 lava tile**, not placed in front of the door.
+- **DivergedDoorKey** (`twodoor.py`): a **20×20 room** with 2 same-colored locked doors on opposite walls. The key is in the central 2×2 cells. Opening either door counts as success.
+- **Success and reward:** the episode succeeds when a `toggle` opens the door. The reward is `1 − 0.9·t/T`.
+- **Observation:** the whole grid as remembered, shape (W, H, 4). The first 3 channels are MiniGrid's encoding with never-seen cells set to 0. The 4th channel holds the agent's direction at its own cell and 4 everywhere else.
+
+**Teacher, prompts and options**
+- **No live LLM by default.** `planner.py` ships hard-coded LLM answers (`offline=True`):
+  - SimpleDoorKey: 6 entries, each mapping a scene description to plans with probabilities.
+  - ColoredDoorKey: 14 entries, with colors canonicalized to color1/color2.
+  - TwoDoor: 9 entries.
+
+  The live-LLM path points at **vicuna-33b**, not ChatGLM-turbo. **The MiniGrid "LLM teacher" is a lookup table over at most about 14 descriptions.**
+- **Lava is never described.** LavaDoorKey reuses the SimpleDoorKey planner, whose descriptions don't mention lava, so the LLM is never told lava exists. The go-to planner also treats lava as walkable. The paper blames failures like "moving into the lava" on the LLM, but they are produced by the description and the skills.
+- **Go-to uses uniform-cost search** (Dijkstra) over (x, y, direction) states, not A* with a heuristic.
+- **Pickup, drop and open are single primitive actions.** They aren't the multi-step options described in App. A.4, which say pickup auto-drops a held object and drop finds the nearest free cell.
+- **Explore is a greedy rule.** It goes forward if unseen cells lie ahead, otherwise turns toward unseen cells, and ends when none are left. It is not a row-by-row scan.
+- **Composition:** a plan is a list of skills, re-evaluated at every step. The first skill that gives an action wins. If nothing does, the fallback is action 6 (done, which is a no-op).
+- **Sampling:** 10 LLM queries per new description, with the answer parsed from `Action: {...}`. The CoT prompt is in `prompt/task_info.json`.
+
+**Training (algos/, Game.py)**
+- **λ schedule differs from the paper:** it starts at 10 and drops by 0.005 per iteration down to 0.1, which takes about 1980 iterations. It stays at 0.1 until **iteration 3000** and then goes to 0. The paper says i1 = 1000 and i2 = 2000.
+- **Distillation loss:** `−Σ π_T · log π_θ`, which is the cross-entropy, equal to the KL divergence up to a constant.
+- **PPO details:** value clipping is used and GAE λ is 0.95. Each iteration collects at least 10 trajectories and at least 256 samples.
+- **Student size:** three 3×3 conv layers (16→32→64) **with padding**, then 64-unit actor and critic heads. On a 10×10 input that is about 850K parameters. **The paper's "24K" counts only the conv layers.**
+- **Evaluation during training:** 10 episodes on random seeds, with stochastic (sampled) actions.
+
 ## 9. Deviations from the paper (fill in as we go)
 - The teacher LLM is a set of small open models (about 1–8B) instead of ChatGLM-turbo (about 130B).
+- **DivergedDoorKey size:** a 10×10 room with a 60-step limit, not the repo's 20×20 room with 150 steps.
+  - Every method's (return, length, success) triple in Table 3 implies a step limit of T ≈ 60 for this task. The other three tasks imply T ≈ 150, which matches the repo.
+  - A 10×10 room reproduces their best numbers: our oracle gets 100% success, return 0.64 and 24 steps, against the paper's HRL at 98%, 0.59 and 27 steps.
+  - The repo configuration is still available (`min_room=20, max_room=20, max_steps=150`). There, the oracle reaches only 71% success with 116-step episodes.
+- **Explore option:** frontier search (walk to the nearest pose facing a reachable unseen cell), not the authors' greedy forward/turn rule.
+  - A from-scratch version of their rule spiralled along the walls and did worse (88–95% oracle success on the 10×10 tasks).
+  - Frontier explore matches the paper's SimpleDoorKey "LLM solely" row closely: 20.2 steps and return 0.88, against their 22.3 steps and 0.87.
+- **Go-to** uses A* with a Manhattan heuristic instead of uniform-cost search. Both give the same shortest paths.
+- **Visibility:** computed with MiniGrid's standard occlusion rule instead of the authors' custom propagation.
+
+**Phase 1 oracle results** (`results/phase1_oracle.csv`, 1000 episodes per task, perfect planner over the 5 options)
+
+| Task | Success | Return | Length |
+|---|---|---|---|
+| SimpleDoorKey | 100% | 0.88 | 20.2 |
+| ColoredDoorKey | 99.8% | 0.85 | 25.6 |
+| LavaDoorKey (lava-aware skills) | 100% | 0.88 | 20.4 |
+| DivergedDoorKey (10×10, 60 steps) | 100% | 0.64 | 24.2 |
+| LavaDoorKey with the **authors' lava-walkable skills** | **75.2%** | 0.67 | 17.2 |
 - Habitat runs under WSL2 instead of native Linux. Its scope (steps, skills) depends on the Phase 0b check.
 
 ## 10. Risks and mitigations
@@ -189,7 +242,14 @@ For the [YOU] files, Claude writes the function signatures, docstrings with the 
 - **Weak baseline:** the flat-PPO baseline uses no exploration bonus under sparse reward.
 - **No variance:** the paper reports no training-seed variance.
 - **Hand-engineered options:** the options (A* navigation, systematic exploration) carry a lot of the competence. How much comes from the LLM is an open question, and our no-LLM control tests it.
-- **Teacher as lookup table:** c(s) is templated, so in MiniGrid the LLM teacher reduces to a lookup table over a small set of descriptions.
+- **Teacher as lookup table:** c(s) is templated, so in MiniGrid the LLM teacher reduces to a lookup table over a small set of descriptions. The released code literally ships that table (`planner.py`, `offline=True`), with 6–14 entries per task.
+- **Lava failures aren't the LLM's fault.** The LLM is never told about lava, and the go-to and explore skills walk through it. Even a perfect planner using those skills succeeds only 75% of the time on LavaDoorKey (our Phase 1 oracle). So most of the paper's "LLM solely" failures there (54.6% success) come from the description and the skills, yet the paper attributes "moving into the lava" to the LLM.
+- **Code and paper disagree.** The released code differs from the paper on several points:
+  - The λ schedule: the teacher is switched off at iteration 3000 in the code, 2000 in the paper.
+  - The student size: about 850K parameters, not 24K.
+  - The options: primitive pickup, drop and open, not the multi-step options of App. A.4.
+  - The DivergedDoorKey configuration: Table 3 implies a 60-step limit, but the repo's setup uses 150 steps.
+  - The LLM: the code calls vicuna-33b, while the paper says ChatGLM-turbo.
 - **Related papers for context:**
   - Kickstarting (Schmitt et al. 2018)
   - Hierarchical Kickstarting (Matthews et al. 2022)
