@@ -1,0 +1,161 @@
+{
+ "Agent sees <nothing>, holds <nothing>.": {
+  "probs": {
+   "explore": 1.0
+  },
+  "raw": [
+   "1. **What agent sees and holds**: The agent sees nothing and holds nothing.  \n2. **What should the agent do**: The agent should explore the environment to locate objects such as the key and the door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: Agent sees nothing, holds nothing.  \n2. **What should the agent do**: The agent needs to explore the environment to locate the key and the door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: The agent sees nothing and holds nothing.  \n2. **What should the agent do**: The agent should explore the environment to locate objects such as the key and the door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: Agent sees nothing, holds nothing.  \n2. **What should the agent do**: The agent should explore the environment to locate objects such as the key and the door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: The agent sees nothing and holds nothing. This means the agent is in a room with no visible objects and is not holding any object.  \n2. **What should the agent do**: The agent needs to explore the room to discover what objects are present, including the key and the door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: Agent sees nothing, holds nothing.  \n2. **What should the agent do**: The agent should explore the environment to locate objects such as the key and the door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: Agent sees nothing, holds nothing.  \n2. **What should the agent do**: The agent should explore the environment to locate objects such as the key and the door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: The agent sees nothing and holds nothing. This suggests the agent is in a new or unexplored part of the grid room and has not yet encountered any objects.\n\n2. **What should the agent do**: The agent should explore the surrounding area to discover objects such as the key or the door. Exploration is necessary to identify what is present in the environment.\n\n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: Agent sees nothing, holds nothing.  \n2. **What should the agent do**: The agent should explore the room to locate objects such as the key and the door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: The agent sees nothing and holds nothing.  \n2. **What should the agent do**: The agent should explore the environment to locate objects such as the key and the door.  \n3. **Action**: {explore}"
+  ]
+ },
+ "Agent sees <key>, holds <nothing>.": {
+  "probs": {
+   "go to <key>, pick up <key>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees key, holds nothing, and has not seen the door yet.  \n2. What should the agent do: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. Action: {go to <key>, pick up <key>}",
+   "1. **What agent sees and holds**: Agent sees <key>, holds <nothing>.  \n2. **What should the agent do**: The agent should go to the key and pick it up before attempting to open the door.  \n3. **Action**: {go to <key>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees key, holds nothing, and has not seen the door yet.  \n2. What should the agent do: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. Action: {go to <key>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees key, holds nothing, and has not seen the door yet.  \n2. What should the agent do: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. Action: {go to <key>, pick up <key>}",
+   "1. **What agent sees and holds**: Agent sees <key>, holds <nothing>.  \n2. **What should the agent do**: The agent should go to the key and pick it up.  \n3. **Action**: {go to <key>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees key, holds nothing, and has not seen the door yet.  \n2. What should the agent do: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. Action: {go to <key>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees key, holds nothing, and has not seen the door yet.  \n2. What should the agent do: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. Action: {go to <key>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees key, holds nothing, and has not seen the door yet.  \n2. What should the agent do: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. Action: {go to <key>, pick up <key>}",
+   "1. **What agent sees and holds**: Agent sees <key>, holds <nothing>.  \n2. **What should the agent do**: The agent should go to the key and pick it up.  \n3. **Action**: {go to <key>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the key and pick it up before attempting to open the door.  \n3. Action: {go to <key>, pick up <key>}"
+  ]
+ },
+ "Agent sees <nothing>, holds <key>.": {
+  "probs": {
+   "explore, go to <door>, open <door>": 0.3,
+   "go to <door>, open <door>": 0.6,
+   "<unparsable>": 0.1
+  },
+  "raw": [
+   "1. **What agent sees and holds**: Agent sees nothing, holds key.  \n2. **What should the agent do**: The agent should explore to find the door, then go to the door and open it.  \n3. **Action**: {explore, go to <door>, open <door>}",
+   "1. **What agent sees and holds**: The agent sees **nothing** and holds the **key**.  \n2. **What should the agent do**: The agent should look for the **door** and then attempt to **open** it, since the key is already in hand.  \n3. **Action**: {go to <door>, open <door>}",
+   "1. **What agent sees and holds**: The agent sees **nothing**, but is holding the **key**.  \n2. **What should the agent do**: The agent should now look for the **door** and go to it, then attempt to **open** it using the key.  \n3. **Action**: {go to <door>, open <door>}",
+   "1. **What agent sees and holds**: Agent sees nothing, holds key.  \n2. **What should the agent do**: The agent should search the environment to locate the door, as the door has not yet been seen. Once the door is found, the agent should go to the door and open it.  \n3. **Action**: {go to <door>, open <door>}",
+   "1. **What agent sees and holds**: Agent sees nothing, holds key.  \n2. **What should the agent do**: The agent should search the environment to locate the door, as the door has not yet been seen. Once the door is found, the agent should go to the door and open it.  \n3. **Action**: {go to <door>, open <door>}",
+   "1. **What agent sees and holds**: The agent sees **nothing**, but holds the **key**.  \n2. **What should the agent do**: The agent should now look for the **door**, as the key is in hand and the door is the only object that can be opened with it.  \n3. **Action**: `{go to <door>, open <door>}`",
+   "1. **What agent sees and holds**: The agent sees **nothing**, but is holding the **key**.  \n2. **What should the agent do**: The agent should now look for the **door** and attempt to **open** it, since the key is already in hand.  \n3. **Action**: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds key.  \n2. What should the agent do: The agent should explore to find the door, then go to the door and open it.  \n3. Action: {explore, go to <door>, open <door>}",
+   "1. **What agent sees and holds**: The agent sees **nothing** and holds the **key**.  \n2. **What should the agent do**: The agent should search the environment to locate the **door**, then **go to the door** and **open it**.  \n3. **Action**: {go to <door>, open <door>}",
+   "1. **What agent sees and holds**: Agent sees nothing, holds key.  \n2. **What should the agent do**: The agent should explore to find the door, then go to the door and open it.  \n3. **Action**: {explore, go to <door>, open <door>}"
+  ]
+ },
+ "Agent sees <door1>, holds <key>.": {
+  "probs": {
+   "open <door1>": 0.6,
+   "go to <door1>, open <door1>": 0.3,
+   "<unparsable>": 0.1
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees door1, holds key, and has the key ready to open the door.  \n2. What should the agent do: The agent should attempt to open the door since they are holding the key and have seen the door.  \n3. Action: {open <door1>}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <key>.  \n2. **What should the agent do**: The agent should attempt to open the door with the key.  \n3. **Action**: {open <door1>}",
+   "1. What agent sees and holds: Agent sees door1, holds key, and has not picked up the key yet (assuming the key is not in hand).\n2. What should the agent do: The agent should go to the door1 and attempt to open it.\n3. Action: {go to <door1>, open <door1>}",
+   "1. What agent sees and holds: Agent sees door1, holds key, and has not picked up the key yet (or has already picked it up, but the key is in hand).  \n2. What should the agent do: The agent should go to the door and attempt to open it, since the key is already in hand.  \n3. Action: {go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees `door1`, holds `key`.  \n2. **What should the agent do**: The agent should go to `door1` and attempt to open it, since the agent is holding the key.  \n3. **Action**: `{go to <door1>, open <door1>}`",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <key>.  \n2. **What should the agent do**: The agent should attempt to open the door since they are holding the key.  \n3. **Action**: {open <door1>}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <key>.  \n2. **What should the agent do**: The agent should attempt to open the door using the key.  \n3. **Action**: {open <door1>}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <key>.  \n2. **What should the agent do**: The agent should attempt to open the door using the key.  \n3. **Action**: {open <door1>}",
+   "1. What agent sees and holds: Agent sees door1, holds key, and has not picked up the key yet (assuming the key is not in hand).\n2. What should the agent do: The agent should go to the door1 and attempt to open it.\n3. Action: {go to <door1>, open <door1>}",
+   "1. What agent sees and holds: Agent sees door1, holds key, and has the key ready to open the door.  \n2. What should the agent do: The agent should attempt to open the door since they are holding the key and have seen the door.  \n3. Action: {open <door1>}"
+  ]
+ },
+ "Agent sees <door1>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.4,
+   "explore, go to <key>, pick up <key>, go to <door1>, open <door1>": 0.6
+  },
+  "raw": [
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should explore to find the key, then go to the key, pick it up, and finally go to the door and open it.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should first explore to find the key, then go to the key, pick it up, and finally go to the door and open it.  \n3. **Action**: {explore, go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should first explore to find the key, then go to the key, pick it up, and finally go to the door and open it.  \n3. **Action**: {explore, go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should first search for the key, then go to the key, pick it up, and finally go to the door and open it.  \n3. **Action**: {explore} (to locate the key)",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should explore to find the key, then go to the key, pick it up, and finally go to the door and open it.  \n3. **Action**: {explore, go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should first explore to find the key, then go to the key, pick it up, and finally go to the door and open it.  \n3. **Action**: {explore, go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should first search for the key, pick it up, and then go to the door to open it.  \n3. **Action**: {explore, go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should first search for the key, pick it up, and then go to the door to open it.  \n3. **Action**: {explore, go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. What agent sees and holds: Agent sees door1, holds nothing, has not seen key yet.  \n2. What should the agent do: The agent should explore to find the key, then go to the key, pick it up, and finally go to the door and open it.  \n3. Action: {explore}",
+   "1. **What agent sees and holds**: Agent sees <door1>, holds <nothing>, and has not seen the key yet.  \n2. **What should the agent do**: The agent should first search for the key, then go to the key, pick it up, and finally go to the door and open it.  \n3. **Action**: {explore} (to locate the key)"
+  ]
+ },
+ "Agent sees <key>, <door1>, holds <nothing>.": {
+  "probs": {
+   "go to <key>, pick up <key>, go to <door1>, open <door1>": 1.0
+  },
+  "raw": [
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}",
+   "1. **What agent sees and holds**: Agent sees key and door1, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to the door to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>}"
+  ]
+ },
+ "Agent sees <door1>, <door2>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.9,
+   "go to <key>, pick up <key>": 0.1
+  },
+  "raw": [
+   "1. **What agent sees and holds**: Agent sees door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should explore to find the key, as the doors cannot be opened without the key.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: Agent sees door1 and door2, holds nothing.  \n2. **What should the agent do**: The agent needs to find the key first, as the door cannot be opened without the key. Since the agent has not seen the key yet, it should explore the environment to locate the key.  \n3. **Action**: {explore}",
+   "1. What agent sees and holds: Agent sees door1 and door2, holds nothing.  \n2. What should the agent do: The agent should pick up a key (if available) or explore to find the key before attempting to open either door.  \n3. Action: {explore}",
+   "1. **What agent sees and holds**: Agent sees door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should first explore to find the key, as the key is required to open either door.  \n3. **Action**: {explore}",
+   "1. **What agent sees and holds**: Agent sees door1, door2, holds nothing.  \n2. **What should the agent do**: The agent needs to find the key first, as the door cannot be opened without it. Since the agent is not holding the key, it should search for the key in the environment.  \n3. **Action**: {explore}",
+   "1. What agent sees and holds: Agent sees door1 and door2, holds nothing.  \n2. What should the agent do: The agent should explore to find the key, as the doors cannot be opened without the key.  \n3. Action: {explore}",
+   "1. **What agent sees and holds**: Agent sees door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should first find the key, as the door cannot be opened without it. Since the agent is not holding the key, it must locate and pick it up before attempting to open either door.  \n3. **Action**: {go to <key>, pick up <key>}",
+   "1. **What agent sees and holds**: Agent sees door1 and door2, holds nothing.  \n2. **What should the agent do**: The agent needs to find the key first, as the door cannot be opened without it. Since the agent has not seen the key yet, it should explore the environment to locate the key.  \n3. **Action**: {explore}",
+   "1. What agent sees and holds: Agent sees door1, door2, holds nothing.  \n2. What should the agent do: The agent should pick up a key (if available) or explore to find the key before attempting to open either door.  \n3. Action: {explore}",
+   "1. What agent sees and holds: Agent sees door1 and door2, holds nothing.  \n2. What should the agent do: The agent should pick up a key (if available) or explore to find the key before attempting to open either door.  \n3. Action: {explore}"
+  ]
+ },
+ "Agent sees <key>, <door1>, <door2>, holds <nothing>.": {
+  "probs": {
+   "go to <key>, pick up <key>, go to <door1>, open <door1>": 1.0
+  },
+  "raw": [
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to one of the doors (door1 or door2) to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} (or choose <door2> if <door1> is locked or inaccessible)",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to one of the doors (door1 or door2) to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} (or choose <door2> if <door1> is not accessible)",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to either door1 or door2 to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} or {go to <key>, pick up <key>, go to <door2>, open <door2>}",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to one of the doors (door1 or door2) to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} (or choose <door2> instead of <door1>)",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to either door1 or door2 to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} or {go to <key>, pick up <key>, go to <door2>, open <door2>}",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to either door1 or door2 to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} (or choose <door2> if <door1> is not accessible)",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to either door1 or door2 to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} (or choose door2 if door1 is locked or not accessible).",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to either door1 or door2 to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} (or go to <door2> if door1 is not accessible)",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to one of the doors (door1 or door2) to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} (or choose <door2> if <door1> is locked or inaccessible).",
+   "1. **What agent sees and holds**: Agent sees key, door1, door2, holds nothing.  \n2. **What should the agent do**: The agent should go to the key, pick it up, and then go to one of the doors (door1 or door2) to open it.  \n3. **Action**: {go to <key>, pick up <key>, go to <door1>, open <door1>} (or go to <door2> instead)"
+  ]
+ },
+ "Agent sees <door1>, <door2>, holds <key>.": {
+  "probs": {
+   "go to <door1>, open <door1>": 1.0
+  },
+  "raw": [
+   "1. **What agent sees and holds**: Agent sees door1, door2, and holds key.  \n2. **What should the agent do**: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. **Action**: {go to <door1>, open <door1>} (or {go to <door2>, open <door2>})",
+   "1. **What agent sees and holds**: Agent sees door1, door2, and holds key.  \n2. **What should the agent do**: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. **Action**: {go to <door1>, open <door1>} (or alternatively, {go to <door2>, open <door2>})",
+   "1. What agent sees and holds: Agent sees door1, door2, and holds key.  \n2. What should the agent do: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. Action: {go to <door1>, open <door1>} (or alternatively: {go to <door2>, open <door2>})",
+   "1. What agent sees and holds: Agent sees door1, door2, and holds key.  \n2. What should the agent do: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. Action: {go to <door1>, open <door1>} (or alternatively: {go to <door2>, open <door2>})",
+   "1. **What agent sees and holds**: Agent sees door1, door2, and holds key.  \n2. **What should the agent do**: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. **Action**: {go to <door1>, open <door1>} (or {go to <door2>, open <door2>})",
+   "1. **What agent sees and holds**: Agent sees door1, door2, and holds key.  \n2. **What should the agent do**: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. **Action**: {go to <door1>, open <door1>} (or alternatively, {go to <door2>, open <door2>})",
+   "1. **What agent sees and holds**: Agent sees door1, door2, and holds key.  \n2. **What should the agent do**: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. **Action**: {go to <door1>, open <door1>} (or alternatively: {go to <door2>, open <door2>})",
+   "1. What agent sees and holds: Agent sees door1, door2, and holds key.  \n2. What should the agent do: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. Action: {go to <door1>, open <door1>} (or {go to <door2>, open <door2>})",
+   "1. **What agent sees and holds**: Agent sees door1, door2, and holds key.  \n2. **What should the agent do**: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. **Action**: {go to <door1>, open <door1>} (or {go to <door2>, open <door2>})",
+   "1. **What agent sees and holds**: Agent sees door1, door2, and holds key.  \n2. **What should the agent do**: The agent should go to either door1 or door2 and attempt to open it, since the agent is holding the key.  \n3. **Action**: {go to <door1>, open <door1>} (or alternatively, {go to <door2>, open <door2>})"
+  ]
+ }
+}

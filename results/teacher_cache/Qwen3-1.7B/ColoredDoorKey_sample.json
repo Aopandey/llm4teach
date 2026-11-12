@@ -1,0 +1,318 @@
+{
+ "Agent sees <nothing>, holds <nothing>.": {
+  "probs": {
+   "go to <something>, pick up <something>": 0.5,
+   "go to <explore>, pick up <explore>": 0.1,
+   "go to <nothing>, pick up <nothing>": 0.4
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find any objects (like a key or door) and then pick up a key if one is found.  \n3. Action: {go to <something>, pick up <something>} (e.g., if the agent explores and finds a key, it would go to the key and pick it up.)\n\n**Correct action:**  \n{go to <something>, pick up <something>} (assuming the agent explores and finds an object, e.g., a key)",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find any objects (like keys or doors) and then pick up a key if one is found.  \n3. Action: {go to <explore>, pick up <explore>} (or simply {go to <explore>}, then {pick up <explore>}, depending on the system's implementation).  \n\n**Correct action:**  \n{go to <explore>, pick up <explore>}",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find objects (like a key or door) and then pick up a key if one is found.  \n3. Action: {go to <nothing>, pick up <nothing>} (or simply {explore} if the agent is just starting and needs to locate objects).  \n\n**Correct action:** {explore} (or {go to <nothing>} and {pick up <nothing>} if the agent is ready to pick up an object).",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find objects (e.g., a key or door) and then pick up a key if one is found.  \n3. Action: {go to <something>, pick up <something>} (e.g., {go to <door>, pick up <door>} if a door is found, or {go to <key>, pick up <key>} if a key is found).  \n\n**Correct action:**  \nIf the agent has not seen any objects, the best action is to **go to a random location** (or a specific location like a door) and **pick up an object** (e.g., {go to <door>, pick up <door>} if a door is found). If no objects are found, the agent cannot open a door unless it has a matching key.",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find any objects (like a key or door) and then pick up a key if one is found.  \n3. Action: {go to <something>, pick up <something>} (e.g., if the agent explores and finds a key, the action would be {go to <key>, pick up <key>}).  \n\n**Correct action:** {go to <something>, pick up <something>} (specific action depends on what the agent sees next).",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find any objects (like a key or door) and then pick up a key if one is found.  \n3. Action: {go to <something>, pick up <something>} (e.g., {go to <door>, pick up <door>} if a door is found, or {go to <key>, pick up <key>} if a key is found).  \n\n**Correct action:**  \nIf the agent has not seen any objects, the best action is to **go to a location** (e.g., \"go to <door>\") and **pick up a key** if one is found. Since the agent currently sees nothing and holds nothing, the action would be:  \n**{go to <door>, pick up <door>}** (assuming a door is found).  \n\n**Final Answer:**  \n{go to <door>, pick up <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find any objects (like keys or doors) and then pick up a key if one is found.  \n3. Action: {go to <nothing>, pick up <nothing>} (or simply {explore})  \n\n**Correct action:** {explore} (or {go to <nothing>, pick up <nothing>}) \u2014 the agent needs to explore to find objects before attempting to pick them up.",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find any objects (like keys or doors) and then pick up a key if one is found.  \n3. Action: {go to <nothing>, pick up <nothing>}  \n\n**Correct action:** {go to <nothing>, pick up <nothing>}",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find any objects (like a key or door) and then pick up a key if one is found.  \n3. Action: {go to <nothing>, pick up <nothing>}  \n\n**Correct action:** {go to <nothing>, pick up <nothing>}",
+   "1. What agent sees and holds: Agent sees nothing, holds nothing, has not seen any door or key yet.  \n2. What should the agent do: The agent should explore to find any objects (like keys or doors) and then pick up a key if one is found.  \n3. Action: {go to <something>, pick up <something>} (e.g., {go to <door>, pick up <door>} if a door is found, or {go to <key>, pick up <key>} if a key is found).  \n\n**Correct action (example):**  \n{go to <key>, pick up <key>} (if a key is found) or {go to <door>, pick up <door>} (if a door is found)."
+  ]
+ },
+ "Agent sees <blue door>, holds <nothing>.": {
+  "probs": {
+   "go to <blue door>, pick up <key>": 0.5,
+   "go to <blue door>, look for key": 0.1,
+   "go to <blue door>, pick up <blue door>": 0.3,
+   "go to <blue door>, open <blue door>": 0.1
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen any key yet.  \n2. What should the agent do: The agent should go to the blue door and then, if a key is present, pick it up.  \n3. Action: {go to <blue door>, pick up <key>} (assuming a key is present and the agent has not yet seen it)  \n\n**Correct action:** {go to <blue door>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen any key yet.  \n2. What should the agent do: The agent should go to the blue door and then, if a key is present, pick it up.  \n3. Action: {go to <blue door>, pick up <key>}\n\n**Correct action:** {go to <blue door>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen any key yet.\n2. What should the agent do: The agent should go to the blue door and then, if a key is present, pick it up.\n3. Action: {go to <blue door>, pick up <key>}\n\n**Correct action:** {go to <blue door>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen key yet.  \n2. What should the agent do: The agent should go to the blue door and then, if it has a key of that color, pick it up. Since the agent has not seen a key yet, it should first go to the door and then look for a key.  \n3. Action: {go to <blue door>, look for key}  \n\n**Correct action:** {go to <blue door>, look for key}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen any key yet.\n2. What should the agent do: The agent should go to the blue door and then, if a key is present, pick it up.\n3. Action: {go to <blue door>, pick up <key>}\n\n**Correct action:** {go to <blue door>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen any key yet.\n2. What should the agent do: The agent should go to the blue door and then, if a key is present, pick it up.\n3. Action: {go to <blue door>, pick up <key>}\n\n**Correct action:** {go to <blue door>, pick up <key>}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen key yet.  \n2. What should the agent do: the agent should go to the blue door and then, pick it up.  \n3. Action: {go to <blue door>, pick up <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen key yet.  \n2. What should the agent do: the agent should go to the blue door and then, pick it up.  \n3. Action: {go to <blue door>, pick up <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen key yet.  \n2. What should the agent do: The agent should go to the blue door and then, if it has a key of that color, pick it up. Since the agent has not seen a key yet, it should first go to the door and check if it can open it. If it has a key of the correct color, it can pick it up and then open the door.  \n3. Action: {go to <blue door>, open <blue door>}  \n\n**Correct action:** {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds nothing, has not seen key yet.  \n2. What should the agent do: the agent should go to the blue door and then, pick it up if a key is available.  \n3. Action: {go to <blue door>, pick up <blue door>}"
+  ]
+ },
+ "Agent sees <blue key>, holds <nothing>.": {
+  "probs": {
+   "go to <blue key>, pick up <blue key>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then pick it up.  \n3. Action: {go to <blue key>, pick up <blue key>}"
+  ]
+ },
+ "Agent sees <nothing>, holds <blue key>.": {
+  "probs": {
+   "go to <door>, open <door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a blue key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the blue key.  \n3. Action: {go to <door>, open <door>}"
+  ]
+ },
+ "Agent sees <red key>, holds <nothing>.": {
+  "probs": {
+   "go to <red key>, pick up <red key>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then pick it up.  \n3. Action: {go to <red key>, pick up <red key>}"
+  ]
+ },
+ "Agent sees <nothing>, holds <red key>.": {
+  "probs": {
+   "go to <door>, open <door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees nothing, holds a red key, has not seen a door yet.  \n2. What should the agent do: The agent should go to the door and try to open it with the red key.  \n3. Action: {go to <door>, open <door>}"
+  ]
+ },
+ "Agent sees <blue key>, <red key>, holds <nothing>.": {
+  "probs": {
+   "go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then proceed to the door if needed.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}  \n\n**Correct action:**  \n{go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then look for a door that matches one of the keys.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then look for the door.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then proceed to the door if needed.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}  \n\n**Correct action:**  \n{go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then look for a door that matches one of the keys.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then look for a door that matches one of the keys.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}  \n\n**Correct Agent Action:**  \n{go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then look for a door that matches one of the keys.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then look for the door.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then look for a door that matches one of the keys.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and the red key, pick them up, and then look for the door.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <red key>, pick up <red key>}"
+  ]
+ },
+ "Agent sees <red key>, holds <blue key>.": {
+  "probs": {
+   "go to <red key>, drop <blue key>": 0.6,
+   "go to <red key>, drop <blue key>, go to <red key>, pick up <red key>": 0.4
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and drop the blue key (since the agent is holding a blue key, but the door is red, so the agent needs to drop the blue key to hold the red key).  \n3. Action: {go to <red key>, drop <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then drop the blue key (since it's holding a blue key and the door is red, but the agent can only hold one object).  \n3. Action: {go to <red key>, drop <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then drop the blue key (since the agent is holding a blue key, which is not the correct color for the door). Then, go to the red key and pick it up.  \n3. Action: {go to <red key>, drop <blue key>, go to <red key>, pick up <red key>}  \n\n**Correct action:**  \n{go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and drop the blue key (since it is holding a blue key and cannot hold two objects). Then, go to the red key and pick it up.  \n3. Action: {go to <red key>, drop <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then drop the blue key (since the agent is holding a blue key, which is not the correct color for the door). Then, go to the red key and pick it up.  \n3. Action: {go to <red key>, drop <blue key>, go to <red key>, pick up <red key>}  \n\n**Correct action:**  \n{go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then drop the blue key (since the agent is holding a blue key, but the door is red, so the agent needs to pick up the red key to open the red door).  \n3. Action: {go to <red key>, drop <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then drop the blue key (since it's holding a blue key and the door is red, but the agent can only hold one object).  \n3. Action: {go to <red key>, drop <blue key>}\n\n**Correct action:** {go to <red key>, drop <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and drop the blue key (since it is holding a blue key and cannot hold two objects). Then, go to the red key and pick it up.  \n3. Action: {go to <red key>, drop <blue key>, go to <red key>, pick up <red key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and then drop the blue key (since the agent is holding a blue key, but the door is red, so the agent needs to pick up the red key to open the red door).  \n3. Action: {go to <red key>, drop <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, holds blue key, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and drop the blue key (since it's holding a blue key and the door is red, but the agent can only hold one object).  \n3. Action: {go to <red key>, drop <blue key>}"
+  ]
+ },
+ "Agent sees <red key>, <blue door>, holds <blue key>.": {
+  "probs": {
+   "go to <red door>, open <red door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}",
+   "1. What agent sees and holds: Agent sees red key, blue door, holds blue key, has not seen red door yet.  \n2. What should the agent do: The agent should go to the red door and open it, since the blue key does not match the red door.  \n3. Action: {go to <red door>, open <red door>}"
+  ]
+ },
+ "Agent sees <red key>, <blue door>, holds <nothing>.": {
+  "probs": {
+   "go to <red key>, pick up <red key>, go to <blue door>, open <blue door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, holds nothing, has seen blue door.\n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and open it.\n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}"
+  ]
+ },
+ "Agent sees <blue door>, holds <red key>.": {
+  "probs": {
+   "go to <blue door>, open <blue door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.\n2. What should the agent do: The agent should go to the blue door and try to open it with the red key. Since the key is red and the door is blue, this will not work. The agent should then try to pick up another key if available, or find a blue key.\n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.\n2. What should the agent do: The agent should go to the blue door and try to open it with the red key. Since the key is red and the door is blue, this will not work. The agent should then try to pick up another key if available, or find a blue key.\n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue door and try to open it with the red key.  \n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue door and try to open it with the red key.  \n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue door and try to open it with the red key.  \n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue door and try to open it with the red key.  \n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.\n2. What should the agent do: The agent should go to the blue door and try to open it with the red key. Since the key is red and the door is blue, this will not work. The agent should then try to pick up another key if available, or find a blue key.\n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue door and try to open it with the red key.  \n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue door and try to open it with the red key.  \n3. Action: {go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds red key, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue door and try to open it with the red key.  \n3. Action: {go to <blue door>, open <blue door>}"
+  ]
+ },
+ "Agent sees <blue key>, <red key>, <blue door>, holds <nothing>.": {
+  "probs": {
+   "go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, red key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}"
+  ]
+ },
+ "Agent sees <red key>, <blue key>, <blue door>, holds <nothing>.": {
+  "probs": {
+   "go to <red key>, pick up <red key>, go to <blue door>, open <blue door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue door and try to open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue door>, open <blue door>}"
+  ]
+ },
+ "Agent sees <blue key>, <blue door>, holds <red key>.": {
+  "probs": {
+   "go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>": 0.7,
+   "go to <blue key>, put down <blue key>, go to <blue door>, open <blue door>": 0.3
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and put it down, then go to the blue door and open it.  \n3. Action: {go to <blue key>, put down <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and put it down, then go to the blue door and open it.  \n3. Action: {go to <blue key>, put down <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and put it down, then go to the blue door and open it.  \n3. Action: {go to <blue key>, put down <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key and blue door, holds red key, has not seen the red door yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}"
+  ]
+ },
+ "Agent sees <blue key>, <blue door>, holds <nothing>.": {
+  "probs": {
+   "go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing, has not seen red door yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing, has not seen any other objects yet.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue key, blue door, holds nothing.  \n2. What should the agent do: The agent should go to the blue key and pick it up, then go to the blue door and open it.  \n3. Action: {go to <blue key>, pick up <blue key>, go to <blue door>, open <blue door>}"
+  ]
+ },
+ "Agent sees <blue door>, holds <blue key>.": {
+  "probs": {
+   "open <blue door>": 1.0
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.\n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.\n3. Action: {open <blue door>}\n\n**Correct action:** {open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.\n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.\n3. Action: {open <blue door>}\n\n**Correct action:** {open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.\n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.\n3. Action: {open <blue door>}\n\n**Correct action:** {open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.  \n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.  \n3. Action: {open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.\n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.\n3. Action: {open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.\n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.\n3. Action: {open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.  \n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.  \n3. Action: {open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.  \n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.  \n3. Action: {open <blue door>}",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.\n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.\n3. Action: {open <blue door>}\n\n**Correct action:** open <blue door>",
+   "1. What agent sees and holds: Agent sees blue door, holds blue key, has not seen any other objects yet.\n2. What should the agent do: The agent should open the blue door, since it has the blue key that matches the door's color.\n3. Action: {open <blue door>}\n\n**Correct action:** {open <blue door>}"
+  ]
+ },
+ "Agent sees <red key>, <blue key>, holds <nothing>.": {
+  "probs": {
+   "go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>": 0.4,
+   "go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>, go to <door>, open <door>": 0.5,
+   "go to <red key>, pick up <red key>": 0.1
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and blue key, pick them up, and then look for a door that matches one of the keys.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and the blue key, pick them up, and then look for the door.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and blue key, pick them up, and then look for the door.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>}  \n\n**Correct action:**  \n{go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and the blue key, pick them up, and then look for the door.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>}  \n\n**Correct action:**  \n{go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue key and pick it up, and then go to the door and open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>, go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue key and pick it up, and then go to the door and open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>, go to <door>, open <door>}  \n\n**Correct action:**  \n{go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>, go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue key and pick it up, and then go to the door and open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>, go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue key and pick it up, and then go to the door and open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>, go to <door>, open <door>}",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and blue key, pick them up, and then check if any of them match the color of a door (if there is one).  \n3. Action: {go to <red key>, pick up <red key>}, {go to <blue key>, pick up <blue key>} (or perform both actions in sequence)  \n\n**Correct agent action:**  \n{go to <red key>, pick up <red key>} (or similar for the blue key)",
+   "1. What agent sees and holds: Agent sees red key, blue key, holds nothing, has not seen door yet.  \n2. What should the agent do: The agent should go to the red key and pick it up, then go to the blue key and pick it up, and then go to the door and open it.  \n3. Action: {go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>, go to <door>, open <door>}  \n\n**Correct Agent Action:**  \n{go to <red key>, pick up <red key>, go to <blue key>, pick up <blue key>, go to <door>, open <door>}"
+  ]
+ },
+ "Agent sees <blue key>, holds <red key>.": {
+  "probs": {
+   "go to <blue key>, drop <red key>": 0.2,
+   "go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>": 0.8
+  },
+  "raw": [
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then drop the red key (since it's holding a red key and cannot hold two objects).  \n3. Action: {go to <blue key>, drop <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and then drop the red key (since it's holding a red key and cannot hold two objects).  \n3. Action: {go to <blue key>, drop <red key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and drop the red key, then go to the blue key and pick it up.  \n3. Action: {go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>}  \n\n**Correct action:** {go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and drop the red key, then go to the blue key and pick it up.  \n3. Action: {go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and drop the red key, then go to the blue key and pick it up.  \n3. Action: {go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and drop the red key, then go to the blue key and pick it up.  \n3. Action: {go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and drop the red key, then go to the blue key and pick it up.  \n3. Action: {go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and drop the red key, then go to the blue key and pick it up.  \n3. Action: {go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and drop the red key, then go to the blue key and pick it up.  \n3. Action: {go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>}",
+   "1. What agent sees and holds: Agent sees blue key, holds red key, has not seen door yet.  \n2. What should the agent do: The agent should go to the blue key and drop the red key, then go to the blue key and pick it up.  \n3. Action: {go to <blue key>, drop <red key>, go to <blue key>, pick up <blue key>}"
+  ]
+ }
+}
