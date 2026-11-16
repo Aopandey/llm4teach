@@ -1,5 +1,5 @@
 task,model,method,episodes,success_rate,mean_return,mean_length,unique_descriptions,llm_queries,minutes
 SimpleDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,150.0,6,0,0.2
-ColoredDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,150.0,18,0,0.2
+ColoredDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,150.0,18,0,0.3
 LavaDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,149.4,6,0,0.2
-DivergedDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,60.0,4,0,0.1
+DivergedDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,60.0,9,5,0.1

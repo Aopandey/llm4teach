@@ -100,3 +100,25 @@ def test_colored_holding_name():
     teacher(held.image)
     text = next(iter(teacher.cache))
     assert text == "Agent sees <red key>, <red door>, holds <blue key>."
+
+
+def test_all_descriptions_covers_every_reachable_state():
+    import numpy as np
+    from llm4teach.envs import TASKS, make_env
+    from llm4teach.obs import ObsView
+    from llm4teach.text import describe
+    from llm4teach.text.describe import all_descriptions
+
+    counts = {"SimpleDoorKey": 6, "ColoredDoorKey": 18, "LavaDoorKey": 6, "DivergedDoorKey": 9}
+    rng = np.random.default_rng(0)
+    for task in TASKS:
+        known = {text for text, _, _ in all_descriptions(task)}
+        assert len(known) == counts[task]
+        for seed in range(40):  # random play (incl. pickup/drop) visits many states
+            env = make_env(task)
+            obs, _ = env.reset(seed=seed)
+            for _ in range(150):
+                assert describe(ObsView(obs["image"]), task)[0] in known
+                obs, _, term, trunc, _ = env.step(int(rng.integers(0, 6)))
+                if term or trunc:
+                    break

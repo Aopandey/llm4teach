@@ -15,6 +15,8 @@ SimpleDoorKey description). ``mention_lava=True`` is available for our own exper
 
 from __future__ import annotations
 
+from itertools import permutations
+
 from ..obs import ObsView
 
 
@@ -47,3 +49,27 @@ def describe(view: ObsView, task: str, mention_lava: bool = False) -> tuple[str,
     else:
         held = view.carrying.type
     return f"Agent sees {seen}, holds <{held}>.", coords
+
+
+def all_descriptions(task: str) -> list[tuple[str, list[str], str | None]]:
+    """Every c(s) that `describe` can produce for a task: (text, object names, held name or None).
+
+    The set is tiny (6 / 18 / 6 / 9 per task), which is why the LLM teacher is a lookup table.
+    Must stay in sync with `describe` (checked in tests/test_teacher.py).
+    """
+    if task == "ColoredDoorKey":
+        keys, door_sets, held_options = ["red key", "blue key"], [[], ["blue door"]], ["red key", "blue key"]
+    elif task == "DivergedDoorKey":
+        keys, door_sets, held_options = ["key"], [[], ["door1"], ["door1", "door2"]], ["key"]
+    else:
+        keys, door_sets, held_options = ["key"], [[], ["door"]], ["key"]
+    out = []
+    for held in [None, *held_options]:
+        free = [k for k in keys if k != held]
+        for n in range(len(free) + 1):
+            for seen_keys in permutations(free, n):  # keys appear in map order, so any order is possible
+                for doors in door_sets:
+                    names = [*seen_keys, *doors]
+                    seen = ", ".join(f"<{x}>" for x in names) if names else "<nothing>"
+                    out.append((f"Agent sees {seen}, holds <{held or 'nothing'}>.", names, held))
+    return out

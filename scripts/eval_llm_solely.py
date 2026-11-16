@@ -20,6 +20,7 @@ import torch
 from llm4teach.envs import TASKS, make_env
 from llm4teach.teacher import LLMTeacher
 from llm4teach.teacher.llm import HFChatLLM
+from llm4teach.text.describe import all_descriptions
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,6 +43,8 @@ def main() -> None:
     for task in args.tasks:
         cache = ROOT / "results" / "teacher_cache" / short / f"{task}_{args.method}.json"
         teacher = LLMTeacher(task, llm, method=args.method, n_samples=args.n_samples, cache_path=cache)
+        for text, names, held in all_descriptions(task):  # fill the cache completely, so training never needs the LLM
+            teacher.plan_distribution(text, {n: (0, 0) for n in names}, held)
         rng = np.random.default_rng(0)
         returns, lengths, successes = [], [], []
         start = time.time()

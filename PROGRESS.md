@@ -109,6 +109,47 @@ The overall plan is in [PLAN.md](PLAN.md). This file records what actually happe
 - **Qwen3-8B is close to the paper's row,** and **beats it** on LavaDoorKey and DivergedDoorKey. It is weaker on ColoredDoorKey, where it often picks the wrong key color.
 - **What this means for the study.** Teacher quality changes sharply between 4B and 8B. The interesting question for Phase 3–5 is whether a student can still learn from the 1.7B and 4B teachers, whose per-state advice is partly right, even though the teachers can't finish a single episode themselves.
 
+**Update (Nov 16): every possible description is now pre-cached.** `all_descriptions()` in [describe.py](llm4teach/text/describe.py) lists all of them:
+
+| Task | Possible descriptions |
+|---|---|
+| SimpleDoorKey | 6 |
+| ColoredDoorKey | 18 |
+| LavaDoorKey | 6 |
+| DivergedDoorKey | 9 |
+
+The eval script asks the LLM about all of them, so training never needs the LLM or the GPU. That is also proof of the critique point: the "LLM teacher" is a lookup table with at most 18 rows.
+
 **Not done yet**
 - **The `logits` and `hard` methods** are implemented and unit-tested, but not yet run on the real models. They're needed for the Fig. 4 ablation in Phase 4.
 - **The 8B model runs in 4-bit** to fit in 10 GB. 1.7B and 4B run at full precision (bf16).
+
+---
+
+## Phase 3: Student training (Nov 16) 🔄 waiting on your code
+
+**What was done**
+- **The student network** ([llm4teach/rl/model.py](llm4teach/rl/model.py)): the same architecture as the authors' network.
+- **Collecting experience** ([llm4teach/rl/rollout.py](llm4teach/rl/rollout.py)):
+  - It plays at least 10 episodes per iteration.
+  - At every step it records the student's action, probability and value, and the teacher's advice π_T(·|s).
+  - It turns rewards into discounted returns and normalized advantages, the same way the authors do. They don't actually use GAE.
+- **The Hierarchical RL baseline** ([llm4teach/options/hrl.py](llm4teach/options/hrl.py)): the agent picks one of 6 options instead of a primitive move.
+- **The training loop** ([scripts/train.py](scripts/train.py)): paper Algorithm 1 with Table 1 hyperparameters, running `baseline`, `llm4teach` or `hrl`.
+- **Your files**, stubs with the math in docstrings plus 19 tests with hand-worked answers:
+  - [llm4teach/rl/ppo.py](llm4teach/rl/ppo.py): `ppo_loss`
+  - [llm4teach/rl/distill.py](llm4teach/rl/distill.py): `distill_loss` and `lambda_schedule`
+  - [tests/test_your_code.py](tests/test_your_code.py)
+
+**How it was verified without touching your files**
+- Claude kept a private answer key outside the repo.
+- With it, all 19 of your tests pass. With your blank stubs, all 19 fail, as they should.
+- With the answer key, a smoke run of LLM4Teach (SimpleDoorKey, Qwen3-8B teacher) went from **0% to 90% eval success in 150 iterations (about 6 minutes)**. So the pipeline works end to end.
+
+**YOUR TURN**
+1. Open [llm4teach/rl/ppo.py](llm4teach/rl/ppo.py) and replace `raise NotImplementedError` with the PPO loss. The docstring gives every formula.
+2. Do the same for both functions in [llm4teach/rl/distill.py](llm4teach/rl/distill.py).
+3. Check: `.venv/Scripts/python.exe -m pytest tests/test_your_code.py -v`. Each test's comments show the expected number worked out by hand.
+4. Run it for real: `.venv/Scripts/python.exe scripts/train.py --task SimpleDoorKey --method llm4teach --teacher Qwen3-8B --iters 151 --eval-every 25`. Eval success should climb toward about 90%.
+
+**Compute note:** a run where the agent keeps failing takes about 2 seconds per iteration on one core, so a 20k-iteration baseline takes about 12 hours. The full experiment grid (Phase 4) should run on the **HPC cluster**, with many seeds in parallel.
