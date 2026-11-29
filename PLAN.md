@@ -42,7 +42,7 @@ This is a living document. Update the phase checkboxes, the deviations log (§9)
 
 | Topic | Decision |
 |---|---|
-| Scope | The 4 MiniGrid tasks, plus **Habitat Nav&Pick on the NEU compute cluster** (Linux). The professor offered to arrange access on Nov 10, replacing the WSL2 idea. MiniGrid comes first. |
+| Scope | The 4 MiniGrid tasks, plus **Habitat Nav&Pick on the NEU cluster**. On Nov 29 the professor said **not to drop Habitat**, and cluster access is granted. Habitat runs at reduced scale in two tiers (§13), and MiniGrid stays the priority. |
 | Novelty | Office hours, Nov 10: weighted distillation is common. The current plan counts as a meaningful contribution, but at **workshop level, not conference level**. Literature check in §12. |
 | Teacher LLM | Local open instruct models on the RTX 3080 (10 GB) via Hugging Face `transformers`. They're free and expose logits. The largest model runs in 4-bit. |
 | Generalization dataset | MiniGrid **KeyCorridor** (**approved by the professor, Nov 10**). It's a standard library task the authors did not use, with multiple rooms and the mission "pick up the ball". |
@@ -298,3 +298,45 @@ Abstracts checked. Read the full papers before citing details.
 3. **Failure attribution:** separating LLM errors from interface errors (the description and the skills). Phase 1 already shows that lava failures come mostly from the skills, not the LLM.
 
 **Reframed contribution (workshop-level, as the professor said):** an empirical study of *when a small LLM teacher helps*. The axes are teacher scale, a no-LLM control, and confidence weighting as one arm, compared against the closest prior methods in related work. The claim stays honest and the experiments stay the same.
+
+## 13. Habitat at reduced scale, and the compressed timeline (Nov 29)
+
+**Constraint:** there are no official pre-trained Navigate/Pick skill checkpoints (checked Nov 29). habitat-lab only ships training configs, and training the skills from scratch takes tens of millions of steps. The paper's full setup (10M DD-PPO steps plus self-trained ResNet skills) cannot fit in 10 days.
+
+**Plan: same method, smaller scale, every deviation stated in the talk.**
+- **Options:** scripted skills, the same idea as the MiniGrid A* skills. Habitat's oracle navigation (path planner) plus a "magic grasp" pick, instead of learned ResNet skills.
+- **Translator:** the teacher's text description lists the objects and the target from the simulator's ground truth. This is a stand-in for the paper's vision-to-text translator.
+- **Teacher:** Qwen3-8B with the same prompt structure as MiniGrid.
+- **Training:** about 1–2M steps with one seed, instead of 10M.
+
+**Tier 1 (must have, by Dec 3)**
+- Habitat installed on the cluster (conda, headless).
+- Nav&Pick running on a GPU node.
+- The scripted skills working.
+- The **LLM-solely** result in Habitat.
+
+**Tier 2 (if Tier 1 is done by Dec 3)**
+- Short **Baseline RL vs LLM4Teach** training in Habitat.
+
+**If Tier 1 slips:** report the setup and whatever partial result exists, and explain why. Confirm this two-tier scope with the professor.
+
+**Compressed timeline**
+
+| Date | Who | Work |
+|---|---|---|
+| Nov 29–30 | You | Write the 3 functions. Log in to the cluster. |
+| Nov 29–30 | Claude | Slurm job scripts, KeyCorridor, random-teacher control, Habitat install script |
+| Dec 1 | Both | Launch the MiniGrid main grid (CPU jobs). Install Habitat and run a smoke test on a GPU node. |
+| Dec 2–3 | Both | MiniGrid extensions (teacher sizes, random teacher, confidence weighting, KeyCorridor, soft vs hard). Habitat wrapper, scripted skills and LLM-solely. |
+| **Dec 3** | Both | **Habitat go/no-go for Tier 2** |
+| Dec 4–5 | Both | Habitat short training if go. All figures and tables. |
+| Dec 5–7 | You | Slides, with a mock Q&A from Claude |
+| Dec 8 | You | Rehearse under 15 minutes |
+| **Dec 9, 1:15 pm** | You | Presentation and viva |
+
+**If we fall behind, cut in this order:**
+1. The λ-schedule ablation
+2. The logits-variant runs
+3. The 4B teacher in the extensions
+4. Extra seeds for KeyCorridor
+5. Habitat Tier 2
