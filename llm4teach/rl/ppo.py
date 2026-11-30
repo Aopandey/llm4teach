@@ -37,4 +37,13 @@ def ppo_loss(
 
     Useful torch functions: torch.exp, torch.clamp, torch.min, torch.max, .mean(), .pow(2)
     """
-    raise NotImplementedError("TODO (you): implement the PPO loss")
+    ratio = (new_log_probs - old_log_probs).exp()
+    clipped_ratio = ratio.clamp(1 - clip_eps, 1 + clip_eps)
+    policy_loss = -torch.minimum(ratio * advantages, clipped_ratio * advantages).mean()
+
+    clipped_values = old_values + (values - old_values).clamp(-clip_eps, clip_eps)
+    value_error = (values - returns).square()
+    clipped_value_error = (clipped_values - returns).square()
+    value_loss = torch.maximum(value_error, clipped_value_error).mean()
+
+    return policy_loss + vf_coef * value_loss - ent_coef * entropy.mean()

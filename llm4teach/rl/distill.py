@@ -30,7 +30,15 @@ def distill_loss(
     Why KL and not just "cross-entropy"? They differ by sum_a pi_T log pi_T, which does not
     depend on theta, so the gradients are identical; KL is 0 exactly when student == teacher.
     """
-    raise NotImplementedError("TODO (you): implement the distillation loss")
+    # Mask actions outside the teacher's support before multiplying, even if
+    # their student log probabilities are negative infinity.
+    supported_student_log_probs = student_log_probs.masked_fill(teacher_probs == 0, 0.0)
+    teacher_term = torch.xlogy(teacher_probs, teacher_probs)
+    student_term = teacher_probs * supported_student_log_probs
+    kl_per_state = (teacher_term - student_term).sum(dim=-1)
+    if weights is not None:
+        kl_per_state = weights * kl_per_state
+    return kl_per_state.mean()
 
 
 def lambda_schedule(i: int, lam0: float = 10.0, lam_c: float = 0.1, i1: int = 1000, i2: int = 2000) -> float:
@@ -40,4 +48,8 @@ def lambda_schedule(i: int, lam0: float = 10.0, lam_c: float = 0.1, i1: int = 10
                    lam_c            if i1 <= i < i2  (hold a small constant)
                    0                if i >= i2       (teacher disconnected: plain RL from here on)
     """
-    raise NotImplementedError("TODO (you): implement the lambda schedule")
+    if i >= i2:
+        return 0.0
+    if i >= i1:
+        return lam_c
+    return lam0 - ((lam0 - lam_c) / i1) * i
