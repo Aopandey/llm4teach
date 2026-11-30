@@ -1,0 +1,2 @@
+task,model,method,episodes,success_rate,mean_return,mean_length,unique_descriptions,llm_queries,minutes
+DivergedDoorKey,Qwen3-8B,logits,500,1.0,0.6053,26.31,9,9,0.1
