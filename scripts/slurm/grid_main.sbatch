@@ -8,7 +8,7 @@
 #SBATCH --partition=short
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
-#SBATCH --time=24:00:00
+#SBATCH --time=40:00:00  # slowest run (20k failing iterations) measured at ~18 h on Explorer; short allows 48 h
 #SBATCH --array=0-35
 #SBATCH --output=logs/%x-%A_%a.out
 set -euo pipefail
