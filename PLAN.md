@@ -130,8 +130,8 @@ For the [YOU] files, Claude writes the function signatures, docstrings with the 
 | 0b | Nov 10–14 | Habitat feasibility check on the NEU cluster (once the professor arranges access): install habitat-sim and habitat-lab, run a rearrangement scene headless on a cluster GPU, measure steps per second, and look for pre-trained Navigate/Pick skill checkpoints | Go/no-go on Habitat recorded in §9, with an estimated run time |
 | 1 ✅ Nov 9 | Nov 10–13 | 4 DoorKey environments matching the authors' specs, historical observation, c(s) parser, 5 options with A*. A scripted "oracle" planner over the options checks that every task is solvable. | Oracle succeeds about 100% on all 4 tasks; parser output looks right |
 | 2 ✅ Nov 12 | Nov 12–15 | LLM teacher: pick the 3 model sizes, CoT prompt, soft probabilities by sampling and by logits, prompt cache. Run **LLM solely** on 500 seeds per task. | First reproduction numbers vs Table 3's "LLM solely" rows |
-| 3 | Nov 14–19 | Student model, buffer and GAE (Claude). **PPO update, distillation loss and λ schedule (you).** Then Baseline RL, LLM4Teach and Hierarchical RL. | Tests pass. LLM4Teach clearly learns SimpleDoorKey in a smoke run. |
-| 4 | Nov 19–26 | Main runs in the background: 4 tasks × 3 methods × 3 seeds. Fig. 4 ablation. | Fig. 3, Table 3 and Fig. 4 reproductions drafted |
+| 3 ✅ Nov 29 | Nov 14–19 | Student model, buffer and GAE (Claude). **PPO update, distillation loss and λ schedule (you).** Then Baseline RL, LLM4Teach and Hierarchical RL. | Tests pass. LLM4Teach clearly learns SimpleDoorKey in a smoke run. |
+| 4 🔄 Nov 29 | Nov 19–26 | Main runs in the background: 4 tasks × 3 methods × 3 seeds. Fig. 4 ablation. | Fig. 3, Table 3 and Fig. 4 reproductions drafted |
 | 5 | Nov 24–Dec 1 | KeyCorridor (multi-room explore option, mission-aware prompt). Teacher-size sweep. No-LLM control. | Extension results and plots |
 | 6 | Dec 1–6 | Final figures, results-summary slides, 15-minute talk, critique, rehearsal, Q&A prep. Viva prep in parallel. | Deck rehearsed under 15 minutes |
 

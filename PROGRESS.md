@@ -126,7 +126,13 @@ The eval script asks the LLM about all of them, so training never needs the LLM 
 
 ---
 
-## Phase 3: Student training (Nov 16) 🔄 waiting on your code
+## Phase 3: Student training (Nov 16–29) ✅
+
+> **Done on Nov 29.**
+> - **Your code:** you implemented `ppo_loss`, `distill_loss` and `lambda_schedule`. All 109 tests pass.
+> - **Cluster setup:** Explorer is set up. The repo is cloned with a read-only deploy key into `/projects/privAI/pandey.av/LLM4Teach`, and the Python 3.13.5 venv was built on a compute node. The login node kills heavy installs.
+> - **Smoke job on Explorer:** LLM4Teach on SimpleDoorKey reached 0.80 eval success at iteration 150, in 9.6 minutes.
+> - **Speed:** a training iteration is about 50% playing episodes and about 50% network update. With 4 CPUs, the update runs about 2.2× faster and a whole iteration about 30% faster. A GPU doesn't help this loop.
 
 **What was done**
 - **The student network** ([llm4teach/rl/model.py](llm4teach/rl/model.py)): the same architecture as the authors' network.
@@ -153,3 +159,27 @@ The eval script asks the LLM about all of them, so training never needs the LLM 
 4. Run it for real: `.venv/Scripts/python.exe scripts/train.py --task SimpleDoorKey --method llm4teach --teacher Qwen3-8B --iters 151 --eval-every 25`. Eval success should climb toward about 90%.
 
 **Compute note:** a run where the agent keeps failing takes about 2 seconds per iteration on one core, so a 20k-iteration baseline takes about 12 hours. The full experiment grid (Phase 4) should run on the **HPC cluster**, with many seeds in parallel.
+
+---
+
+## Phase 4: Main experiment grid (Nov 29) 🔄 running on Explorer
+
+**What's running:** Slurm job **12241401**, 36 runs on the `short` partition under account `r.venkatesaramani`, each with 4 CPUs and 6 GB of memory:
+- **Tasks:** the 4 DoorKey tasks.
+- **Methods:** Baseline RL, Hierarchical RL, and LLM4Teach with the Qwen3-8B teacher.
+- **Seeds:** 3 per combination.
+- **Iterations:** as in the paper, 10k for SimpleDoorKey and 20k for the others.
+
+The slowest runs should take about 13–18 hours.
+
+**Files:** [scripts/slurm/grid_main.sbatch](scripts/slurm/grid_main.sbatch). On Explorer, logs are in `logs/llm4teach-grid-12241401_<n>.out` and results in `results/runs/<task>/<method>/seed<n>/log.csv`.
+
+**Check progress (Explorer shell)**
+```bash
+squeue -u $USER | head
+ls results/runs/*/*/seed*/log.csv | wc -l
+tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
+```
+- `squeue` shows what's still queued or running.
+- `ls ... | wc -l` counts how many of the 36 runs have started writing logs.
+- `tail -1` shows the latest evaluation for one run.
