@@ -205,3 +205,20 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
   | 37–45 | KeyCorridor: baseline, HRL, LLM4Teach (8B) × 3 seeds | 9 |
   | 46–81 | Confidence weighting × 3 teacher sizes × 4 tasks × 3 seeds | 36 |
   | 82–87 | Hard vs logits teacher on DivergedDoorKey × 3 seeds | 6 |
+
+**New "LLM solely" results (Nov 30)**
+
+| Teacher | KeyCorridor | DivergedDoorKey, logits method |
+|---|---|---|
+| Qwen3-1.7B | 0% | n/a |
+| Qwen3-4B | 0% | n/a |
+| Qwen3-8B | **0%** | **100%** (return 0.61) |
+
+- **KeyCorridor, 0% even with 8B.** The perfect planner solves it 100% of the time with the same skills, so this is an LLM failure. The LLM **never proposes dropping the key**:
+  - Holding the key and seeing the ball, it plans "go to <ball>, pick up <ball>", which fails because its hand is full.
+  - Holding the key and seeing nothing, it plans "go to <door>" for a door it can't see.
+
+  These are "inconsistent policies" in a new task. The question for the student: can RL learn the drop step the teacher never suggests?
+- **The logits teacher on DivergedDoorKey beats sampling:** 100% vs 66% success. Its plan probabilities come from token scores over a fixed candidate list, so it can't propose malformed plans.
+
+**First finished main-grid run:** SimpleDoorKey, LLM4Teach (8B), seed 0, after 10k iterations (about 2 hours on Explorer): **100% eval success, return 0.88.** The paper reports 96.4% and 0.81.
