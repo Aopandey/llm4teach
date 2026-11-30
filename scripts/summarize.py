@@ -1,19 +1,22 @@
-"""Turn every results/runs/<task>/<label>/seed<n>/log.csv into figures + one results table.
+"""Turn results/runs/<task>/<label>/seed<n>/log.csv into figures + tables for the talk.
 
-    .venv/Scripts/python.exe scripts/summarize.py            # works on partial results too
+    .venv/Scripts/python.exe scripts/summarize.py                    # completed runs only
+    .venv/Scripts/python.exe scripts/summarize.py --include-partial  # preview while jobs still run
+
+A run counts as complete when train.py saved model.pt at the very end (or a DONE marker was made
+from it on the cluster). Partial runs are excluded unless --include-partial is given.
+
+Methods use very different numbers of environment steps per iteration (a failing agent plays full
+150-step episodes), so every comparison is made on ENVIRONMENT STEPS at a MATCHED BUDGET:
+budget = the smallest total env steps reached by any included run in that comparison and task.
 
 Outputs (results/summary/):
-  final_performance.csv   per task x method: seeds, final eval success / return / episode length
-                          (mean +- std over seeds of each seed's last 10 evaluations = last ~100
-                          test episodes), and AUC = mean eval return over the first 5000 iterations
-                          (sample efficiency: higher = learned sooner).
-  fig3_main.png           paper Fig. 3 reproduction: LLM4Teach (8B) vs Hierarchical RL vs Baseline RL
-  ext_teacher_size.png    teacher scale: 8B / 4B / 1.7B / random (no-LLM) teacher
-  ext_confidence_*.png    our improvement: plain vs confidence-weighted distillation, per teacher size
-  fig4_instructions.png   paper Fig. 4: soft (sampled) vs soft (logits) vs hard instructions
-  keycorridor.png         generalization test
-Curves: each seed's eval curve smoothed over 10 evaluations (100 iterations); line = mean over
-seeds, band = +-1 std. Dashed grey line = the teacher acting alone; dotted line = teacher removed.
+  comparisons.csv        per comparison x task x method, all at that comparison's matched budget:
+                         success / return at budget (mean +- std over seeds of each seed's last 10
+                         evaluations before the budget), env steps to 80% success (median over seeds;
+                         seeds that never get there are counted), AUC = mean smoothed success over [0, budget]
+  final_performance.csv  each method's own full run (Table-3 style), with its env-step budget shown
+  <figure>.png           return / success vs env steps, mean over seeds, band = +-1 std
 """
 
 from __future__ import annotations
@@ -25,14 +28,18 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.ticker import FuncFormatter, MaxNLocator  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DOORKEY = ["SimpleDoorKey", "ColoredDoorKey", "LavaDoorKey", "DivergedDoorKey"]
+SMOOTH = 10        # evaluations (= 100 iterations, ~100 test episodes) in the rolling mean
+THRESHOLD = 0.8    # success level for "env steps to 80% success"
+GRID_POINTS = 200
 
 # Colour follows the method in every figure (palette validated for colour-vision deficiency;
-# the light hues are below 3:1 contrast, so final_performance.csv is the accompanying table view).
+# light hues are below 3:1 contrast, so the CSV tables are the accompanying table view).
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, RED, GREEN, GREY = (
     "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#e34948", "#008300", "#8a8984")
 INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
@@ -48,21 +55,21 @@ METHODS = {  # run folder -> (legend name, colour, line style)
     **{f"llm4teach_{m}_sample_cw": (f"+ confidence weighting ({m})", c, "--")
        for m, c in [("Qwen3-8B", BLUE), ("Qwen3-4B", YELLOW), ("Qwen3-1.7B", MAGENTA)]},
 }
-FIGURES = [  # (file, title, tasks, method folders, x-axis limit, teacher acting alone)
+COMPARISONS = [  # (name, title, tasks, method folders, teacher acting alone)
     ("fig3_main", "Reproduction of paper Fig. 3", DOORKEY,
-     ["llm4teach_Qwen3-8B_sample", "hrl", "baseline"], None, "Qwen3-8B"),
+     ["llm4teach_Qwen3-8B_sample", "hrl", "baseline"], "Qwen3-8B"),
     ("ext_teacher_size", "Teacher scale: does a smaller LLM still help?", DOORKEY,
      ["llm4teach_Qwen3-8B_sample", "llm4teach_Qwen3-4B_sample", "llm4teach_Qwen3-1.7B_sample",
-      "llm4teach_random_sample"], 5000, None),
+      "llm4teach_random_sample"], None),
     *[(f"ext_confidence_{m}", f"Confidence-weighted distillation, {m} teacher", DOORKEY,
-       [f"llm4teach_{m}_sample", f"llm4teach_{m}_sample_cw"], 5000, m)
+       [f"llm4teach_{m}_sample", f"llm4teach_{m}_sample_cw"], m)
       for m in ("Qwen3-1.7B", "Qwen3-4B", "Qwen3-8B")],
     ("fig4_instructions", "Paper Fig. 4: uncertainty-aware vs hard instructions", ["DivergedDoorKey"],
-     ["llm4teach_Qwen3-8B_sample", "llm4teach_Qwen3-8B_logits", "llm4teach_Qwen3-8B_hard"], 5000, None),
+     ["llm4teach_Qwen3-8B_sample", "llm4teach_Qwen3-8B_logits", "llm4teach_Qwen3-8B_hard"], None),
     ("keycorridor", "Generalization: KeyCorridor (not in the paper)", ["KeyCorridor"],
-     ["llm4teach_Qwen3-8B_sample", "hrl", "baseline"], 5000, "Qwen3-8B"),
+     ["llm4teach_Qwen3-8B_sample", "hrl", "baseline"], "Qwen3-8B"),
 ]
-TEACHER_OFF = 2000  # lambda_i reaches 0 (paper App. A.7)
+TEACHER_OFF_ITER = 2000  # lambda_i reaches 0 (paper App. A.7)
 
 
 def load(runs: Path) -> pd.DataFrame:
@@ -70,26 +77,66 @@ def load(runs: Path) -> pd.DataFrame:
     for log in runs.glob("*/*/seed*/log.csv"):
         df = pd.read_csv(log)
         if len(df):
-            df["task"], df["method"], df["seed"] = log.parts[-4], log.parts[-3], log.parts[-2]
+            run = log.parent
+            df["task"], df["method"], df["seed"] = run.parts[-3], run.parts[-2], run.parts[-1]
+            df["complete"] = (run / "model.pt").exists() or (run / "DONE").exists()
+            df["smooth_success"] = df["eval_success"].rolling(SMOOTH, min_periods=1).mean()
+            df["smooth_return"] = df["eval_return"].rolling(SMOOTH, min_periods=1).mean()
             frames.append(df)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
+def seeds_of(data: pd.DataFrame, task: str, method: str) -> list[pd.DataFrame]:
+    return [g.sort_values("env_steps") for _, g in data.query("task == @task and method == @method").groupby("seed")]
+
+
+def budget(data: pd.DataFrame, task: str, methods: list[str]) -> int | None:
+    """Matched budget: the fewest total env steps reached by any run in this comparison."""
+    ends = [s["env_steps"].max() for m in methods for s in seeds_of(data, task, m)]
+    return int(min(ends)) if ends else None
+
+
+def at_budget(runs: list[pd.DataFrame], b: int) -> dict:
+    success, ret, reach, auc = [], [], [], []
+    grid = np.linspace(0, b, GRID_POINTS)
+    for s in runs:
+        before = s[s["env_steps"] <= b]
+        success.append(before.tail(SMOOTH)["eval_success"].mean())
+        ret.append(before.tail(SMOOTH)["eval_return"].mean())
+        hit = before[before["smooth_success"] >= THRESHOLD]
+        reach.append(hit["env_steps"].iloc[0] if len(hit) else np.nan)
+        auc.append(np.interp(grid, s["env_steps"], s["smooth_success"]).mean())
+    reached = [r for r in reach if not np.isnan(r)]
+    return {
+        "seeds": len(runs), "budget_env_steps": b,
+        "success_mean": np.mean(success), "success_std": np.std(success, ddof=1) if len(runs) > 1 else 0.0,
+        "return_mean": np.mean(ret), "return_std": np.std(ret, ddof=1) if len(runs) > 1 else 0.0,
+        "env_steps_to_80pct_median": np.median(reached) if reached else np.nan,
+        "seeds_reaching_80pct": len(reached),
+        "auc_success": np.mean(auc),
+    }
+
+
+def comparison_table(data: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for name, _title, tasks, methods, _alone in COMPARISONS:
+        for task in tasks:
+            b = budget(data, task, methods)
+            for m in methods:
+                runs = seeds_of(data, task, m)
+                if runs and b:
+                    rows.append({"comparison": name, "task": task, "method": m, **at_budget(runs, b)})
+    return pd.DataFrame(rows).round(3)
+
+
 def final_table(data: pd.DataFrame) -> pd.DataFrame:
-    per_seed = data.groupby(["task", "method", "seed"]).apply(lambda d: pd.Series({
-        "last_iteration": d["iteration"].max(),
-        "success": d.tail(10)["eval_success"].mean(),
-        "return": d.tail(10)["eval_return"].mean(),
-        "length": d.tail(10)["eval_length"].mean(),
-        "auc_return_5k": d[d["iteration"] < 5000]["eval_return"].mean(),
-    }), include_groups=False).reset_index()
-    out = per_seed.groupby(["task", "method"]).agg(
-        seeds=("seed", "count"), last_iteration=("last_iteration", "min"),
-        success_mean=("success", "mean"), success_std=("success", "std"),
-        return_mean=("return", "mean"), return_std=("return", "std"),
-        length_mean=("length", "mean"), auc_return_5k=("auc_return_5k", "mean"),
-    ).reset_index()
-    return out.round(3)
+    rows = []
+    for (task, m), g in data.groupby(["task", "method"]):
+        runs = seeds_of(data, task, m)
+        rows.append({"task": task, "method": m, "last_iteration": int(g["iteration"].max()),
+                     "length_mean": np.mean([s.tail(SMOOTH)["eval_length"].mean() for s in runs]),
+                     **at_budget(runs, int(min(s["env_steps"].max() for s in runs)))})
+    return pd.DataFrame(rows).round(3)
 
 
 def llm_alone(model: str, task: str, metric: str) -> float | None:
@@ -97,41 +144,47 @@ def llm_alone(model: str, task: str, metric: str) -> float | None:
     if not path.exists():
         return None
     row = pd.read_csv(path).query("task == @task")
-    return float(row[{"eval_return": "mean_return", "eval_success": "success_rate"}[metric]].iloc[0]) if len(row) else None
+    col = {"smooth_return": "mean_return", "smooth_success": "success_rate"}[metric]
+    return float(row[col].iloc[0]) if len(row) else None
 
 
-def figure(data, name, title, tasks, methods, xmax, alone, out: Path) -> bool:
-    present = [m for m in methods if not data.query("method == @m").empty]
-    if not present:
+def figure(data, name, title, tasks, methods, alone, out: Path) -> bool:
+    present = [m for m in methods if not data.query("method == @m and task in @tasks").empty]
+    tasks = [t for t in tasks if budget(data, t, present)]  # no empty panels
+    if not tasks:
         return False
     fig, axes = plt.subplots(2, len(tasks), figsize=(max(3.6 * len(tasks) + 0.6, 9.0), 6.0), squeeze=False,
-                             sharex="col", facecolor=SURFACE)
+                             facecolor=SURFACE)
     for col, task in enumerate(tasks):
-        for row, (metric, ylabel) in enumerate([("eval_return", "Mean return"), ("eval_success", "Success rate")]):
+        b = budget(data, task, present)
+        for row, (metric, ylabel) in enumerate([("smooth_return", "Mean return"), ("smooth_success", "Success rate")]):
             ax = axes[row][col]
             ax.set_facecolor(SURFACE)
+            off_marked = False
             for m in present:
-                d = data.query("task == @task and method == @m")
-                if d.empty:
+                runs = seeds_of(data, task, m)
+                if not runs or not b:
                     continue
-                if xmax:
-                    d = d[d["iteration"] <= xmax]
-                curves = d.pivot_table(index="iteration", columns="seed", values=metric)
-                curves = curves.rolling(10, min_periods=1).mean()
-                mean, std = curves.mean(axis=1), curves.std(axis=1).fillna(0)
+                grid = np.linspace(0, b, GRID_POINTS)
+                curves = np.array([np.interp(grid, s["env_steps"], s[metric]) for s in runs])
+                mean, std = curves.mean(0), curves.std(0)
                 label, color, style = METHODS[m]
-                ax.plot(mean.index, mean, color=color, linestyle=style, linewidth=1.6,
-                        label=f"{label} (n={curves.shape[1]})")
-                ax.fill_between(mean.index, mean - std, mean + std, color=color, alpha=0.15, linewidth=0)
+                ax.plot(grid, mean, color=color, linestyle=style, linewidth=1.6, label=label)
+                ax.fill_between(grid, mean - std, mean + std, color=color, alpha=0.15, linewidth=0)
+                if m.startswith("llm4teach") and not off_marked:  # where the first teacher-guided method drops its teacher
+                    off = [s.loc[s["iteration"] >= TEACHER_OFF_ITER, "env_steps"].min() for s in runs]
+                    off = [x for x in off if not np.isnan(x)]
+                    if off and np.mean(off) <= b:
+                        ax.axvline(np.mean(off), color=INK_2, linestyle=":", linewidth=1, alpha=0.7)
+                    off_marked = True
             level = llm_alone(alone, task, metric) if alone else None
             if level is not None:
-                ax.axhline(level, color=INK_2, linestyle=(0, (4, 3)), linewidth=1.2,
-                           label=f"{alone} teacher acting alone")
-            if any(m.startswith("llm4teach") for m in present):
-                ax.axvline(TEACHER_OFF, color=INK_2, linestyle=":", linewidth=1, alpha=0.7)
+                ax.axhline(level, color=INK_2, linestyle=(0, (4, 3)), linewidth=1.2, label=f"{alone} teacher acting alone")
             ax.set_ylim(-0.03, 1.03)
+            if b:
+                ax.set_xlim(0, b)
             ax.xaxis.set_major_locator(MaxNLocator(4))
-            ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x / 1000:g}k" if x else "0"))
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x / 1e6:g}M" if x else "0"))
             ax.grid(color=GRID, linewidth=0.8)
             ax.tick_params(colors=INK_2, labelsize=8)
             for side in ("top", "right"):
@@ -139,22 +192,22 @@ def figure(data, name, title, tasks, methods, xmax, alone, out: Path) -> bool:
             for side in ("left", "bottom"):
                 ax.spines[side].set_color(GRID)
             if row == 0:
-                ax.set_title(task, color=INK, fontsize=10)
+                ax.set_title(f"{task}\n(matched budget {b / 1e6:.2f}M env steps)" if b else task, color=INK, fontsize=9.5)
             else:
-                ax.set_xlabel("Training iteration", color=INK_2, fontsize=9)
+                ax.set_xlabel("Environment steps", color=INK_2, fontsize=9)
             if col == 0:
                 ax.set_ylabel(ylabel, color=INK_2, fontsize=9)
-    handles, labels = {}, {}
+    handles = {}
     for ax in axes.flat:
         for h, lab in zip(*ax.get_legend_handles_labels()):
-            handles.setdefault(lab.split(" (n=")[0], h)
-            labels.setdefault(lab.split(" (n=")[0], lab)
-    fig.legend(list(handles.values()), list(labels.values()), loc="upper center", ncol=min(4, len(handles)),
-               frameon=False, fontsize=8.5, labelcolor=INK, bbox_to_anchor=(0.5, 0.955))
+            handles.setdefault(lab, h)
+    fig.legend(list(handles.values()), list(handles), loc="upper center",
+               ncol=min(4, len(handles)), frameon=False, fontsize=8.5, labelcolor=INK, bbox_to_anchor=(0.5, 0.955))
     fig.suptitle(title, color=INK, fontsize=12, y=0.995)
-    fig.text(0.5, 0.005, "Mean over seeds, band = ±1 std, curves smoothed over 100 iterations. "
-             "Dotted line: teacher removed (iteration 2000).", ha="center", color=INK_2, fontsize=8)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.9))
+    fig.text(0.5, 0.005, "Completed runs only (seeds per panel: comparisons.csv). Mean over seeds, band = ±1 std, "
+             "each seed smoothed over 10 evaluations.\nDotted line: teacher removed (iteration 2000).",
+             ha="center", color=INK_2, fontsize=8)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.9))
     fig.savefig(out / f"{name}.png", dpi=150, facecolor=SURFACE)
     plt.close(fig)
     return True
@@ -164,17 +217,25 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--runs", default=str(ROOT / "results" / "runs"))
     p.add_argument("--out", default=str(ROOT / "results" / "summary"))
+    p.add_argument("--include-partial", action="store_true", help="preview: also use runs that have not finished")
     args = p.parse_args()
     data = load(Path(args.runs))
     if data.empty:
         raise SystemExit(f"no log.csv files under {args.runs}")
+    partial = data.loc[~data["complete"], ["task", "method", "seed"]].drop_duplicates()
+    if len(partial):
+        print(f"{len(partial)} unfinished run(s) {'INCLUDED (preview)' if args.include_partial else 'excluded'}:")
+        print(partial.to_string(index=False))
+    if not args.include_partial:
+        data = data[data["complete"]]
+        if data.empty:
+            raise SystemExit("no completed runs yet (use --include-partial for a preview)")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    table = final_table(data)
-    table.to_csv(out / "final_performance.csv", index=False)
-    print(table.to_string(index=False))
-    made = [name for name, *rest in FIGURES if figure(data, name, *rest, out)]
-    print(f"\nwrote final_performance.csv and {len(made)} figures to {out}: {', '.join(made)}")
+    comparison_table(data).to_csv(out / "comparisons.csv", index=False)
+    final_table(data).to_csv(out / "final_performance.csv", index=False)
+    made = [c[0] for c in COMPARISONS if figure(data, *c, out)]
+    print(f"\nwrote comparisons.csv, final_performance.csv and {len(made)} figures to {out}")
 
 
 if __name__ == "__main__":
