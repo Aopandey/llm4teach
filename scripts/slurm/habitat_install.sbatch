@@ -1,0 +1,66 @@
+#!/bin/bash
+# Habitat Tier 1, step 1: install habitat-sim (headless, with physics) + habitat-lab into a conda env on
+# /projects, download the rearrangement assets, then run a random-action Pick episode on the GPU and time it.
+# Safe to re-run: finished steps are skipped. Nothing outside $BASE is touched.
+# Submit from the repo root:  mkdir -p logs && sbatch scripts/slurm/habitat_install.sbatch
+#SBATCH --job-name=habitat-install
+#SBATCH --account=r.venkatesaramani
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:v100-sxm2:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=03:00:00
+#SBATCH --output=logs/%x-%j.out
+set -eo pipefail  # no -u: conda's activation scripts read unset variables
+BASE=/projects/privAI/pandey.av
+ENV=$BASE/envs/habitat
+LAB=$BASE/habitat-lab
+export CONDA_PKGS_DIRS=$BASE/conda_pkgs   # keep conda's package cache out of the small home folder
+export PIP_NO_CACHE_DIR=1
+
+module load miniconda3/25.9.1
+eval "$(conda shell.bash hook)"
+
+echo "== 1/4 conda env with habitat-sim (headless + bullet physics) =="
+if [ ! -d "$ENV" ]; then
+  conda create -y -p "$ENV" python=3.9 cmake=3.14.0
+  conda install -y -p "$ENV" habitat-sim withbullet headless -c conda-forge -c aihabitat
+fi
+conda activate "$ENV"
+python -c "import habitat_sim; print('habitat-sim', habitat_sim.__version__)"
+
+echo "== 2/4 habitat-lab + habitat-baselines =="
+if [ ! -d "$LAB" ]; then
+  git clone --depth 1 --branch v0.3.3 https://github.com/facebookresearch/habitat-lab.git "$LAB" \
+    || git clone --depth 1 --branch stable https://github.com/facebookresearch/habitat-lab.git "$LAB"
+fi
+pip install -e "$LAB/habitat-lab" -e "$LAB/habitat-baselines"
+
+echo "== 3/4 rearrangement assets (ReplicaCAD scenes, YCB objects, Fetch robot, pick episodes) =="
+cd "$LAB"
+if [ ! -d data/replica_cad ]; then
+  python -m habitat_sim.utils.datasets_download --uids rearrange_task_assets --data-path data/ --no-replace
+fi
+du -sh data
+
+echo "== 4/4 headless GPU smoke test: random actions in RearrangePick =="
+nvidia-smi --query-gpu=name,memory.total --format=csv
+python - <<'EOF'
+import time
+import gym
+import habitat.gym  # registers the Habitat gym environments
+
+env = gym.make("HabitatRenderPick-v0")
+obs = env.reset()
+print("observation keys:", sorted(obs.keys()))
+print("action space:", env.action_space)
+steps, start = 0, time.time()
+for _ in range(300):
+    obs, reward, done, info = env.step(env.action_space.sample())
+    steps += 1
+    if done:
+        obs = env.reset()
+elapsed = time.time() - start
+print(f"SMOKE TEST OK: {steps} steps in {elapsed:.1f}s = {steps / elapsed:.0f} steps/sec (single env, rendering on)")
+env.close()
+EOF
