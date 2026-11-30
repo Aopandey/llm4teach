@@ -183,3 +183,25 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
 - `squeue` shows what's still queued or running.
 - `ls ... | wc -l` counts how many of the 36 runs have started writing logs.
 - `tail -1` shows the latest evaluation for one run.
+
+---
+
+## Phase 5: Extensions and generalization (Nov 30) 🔄 code ready, waiting to submit
+
+**What was built**
+- **KeyCorridor**, the generalization task: MiniGrid's standard KeyCorridorS3R3, with the same memory observation and 3×3 view as the paper's tasks. The task-specific code is in [llm4teach/envs/keycorridor.py](llm4teach/envs/keycorridor.py). To support it:
+  - **Closed but unlocked doors** count as walkable. The go-to and explore skills open them on the way (`_first_action` in [options.py](llm4teach/options/options.py)).
+  - **`DropNearby`** turns toward a free cell before dropping, as the paper's App. A.4 describes. It's used only in KeyCorridor, where the agent must drop the key next to the ball.
+  - **The description** lists the key, the ball and the *locked* door, giving 12 possible descriptions. The prompt is adapted to "pick up the ball" ([prompts.py](llm4teach/teacher/prompts.py)).
+  - **The perfect planner solves KeyCorridor 100% of the time, in 31 steps** (1000 episodes). The DoorKey rows of `results/phase1_oracle.csv` are **byte-identical** to before, so the runs already on the cluster are unaffected.
+- **No-LLM control:** [scripts/make_random_teacher.py](scripts/make_random_teacher.py). The "teacher" picks uniformly among the same plans the LLM could propose. Train with `--teacher random`.
+- **Confidence-weighted distillation**, our improvement: `--confidence-weighting` in [scripts/train.py](scripts/train.py). Each state's KL is weighted by `w = 1 − H(π_T)/log|A|`, the teacher's confidence over the 7 actions. This uses the `weights` argument of your `distill_loss`.
+- **Hard and logits instructions** (paper Fig. 4): `--teacher-method hard` reuses the sampled answers but commits to one plan per call, and `--teacher-method logits` uses token-probability scores.
+- **The job list:** [scripts/slurm/extension_runs.txt](scripts/slurm/extension_runs.txt), one line per run, run by [scripts/slurm/grid_extensions.sbatch](scripts/slurm/grid_extensions.sbatch). It has 87 runs of 5000 iterations each:
+
+  | Lines | Experiment | Runs |
+  |---|---|---|
+  | 1–36 | Teacher size (1.7B, 4B) and the random teacher, 4 DoorKey tasks × 3 seeds | 36 |
+  | 37–45 | KeyCorridor: baseline, HRL, LLM4Teach (8B) × 3 seeds | 9 |
+  | 46–81 | Confidence weighting × 3 teacher sizes × 4 tasks × 3 seeds | 36 |
+  | 82–87 | Hard vs logits teacher on DivergedDoorKey × 3 seeds | 6 |

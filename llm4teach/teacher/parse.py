@@ -49,7 +49,7 @@ def _object(step: str, verb: str) -> str:
     return angle.group(1) if angle else step.split(verb, 1)[1]
 
 
-def plan_to_options(plan: str, coords: dict[str, tuple[int, int]], lava_passable: bool = True) -> list:
+def plan_to_options(plan: str, coords: dict[str, tuple[int, int]], lava_passable: bool = True, drop=Drop) -> list:
     options = []
     for step in plan.split(","):
         step = step.strip()
@@ -61,7 +61,7 @@ def plan_to_options(plan: str, coords: dict[str, tuple[int, int]], lava_passable
         elif "pick up" in step:
             options.append(Pickup if _resolve(_object(step, "pick up"), coords) else NOOP)
         elif "drop" in step:
-            options.append(Drop)  # the held object is not "seen" on the map, so no lookup
+            options.append(drop)  # the held object is not "seen" on the map, so no lookup
         elif "open" in step:
             options.append(Open if _resolve(_object(step, "open"), coords) else NOOP)
         else:

@@ -1,0 +1,94 @@
+{
+ "Agent sees <nothing>, holds <nothing>.": {
+  "probs": {
+   "explore": 1.0
+  },
+  "raw": []
+ },
+ "Agent sees <locked door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.5,
+   "go to <locked door>, open <locked door>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <ball>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.5,
+   "go to <ball>, pick up <ball>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <ball>, <locked door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <ball>, pick up <ball>": 0.3333333333333333,
+   "go to <locked door>, open <locked door>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <key>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.5,
+   "go to <key>, pick up <key>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <key>, <locked door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <key>, pick up <key>": 0.3333333333333333,
+   "go to <locked door>, open <locked door>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <key>, <ball>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <key>, pick up <key>": 0.3333333333333333,
+   "go to <ball>, pick up <ball>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <key>, <ball>, <locked door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.25,
+   "go to <key>, pick up <key>": 0.25,
+   "go to <ball>, pick up <ball>": 0.25,
+   "go to <locked door>, open <locked door>": 0.25
+  },
+  "raw": []
+ },
+ "Agent sees <nothing>, holds <key>.": {
+  "probs": {
+   "explore": 0.5,
+   "drop <key>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <locked door>, holds <key>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <locked door>, open <locked door>": 0.3333333333333333,
+   "drop <key>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <ball>, holds <key>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <ball>, pick up <ball>": 0.3333333333333333,
+   "drop <key>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <ball>, <locked door>, holds <key>.": {
+  "probs": {
+   "explore": 0.25,
+   "go to <ball>, pick up <ball>": 0.25,
+   "go to <locked door>, open <locked door>": 0.25,
+   "drop <key>": 0.25
+  },
+  "raw": []
+ }
+}

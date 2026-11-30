@@ -1,0 +1,143 @@
+{
+ "Agent sees <nothing>, holds <nothing>.": {
+  "probs": {
+   "explore": 1.0
+  },
+  "raw": []
+ },
+ "Agent sees <blue door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.5,
+   "go to <blue door>, open <blue door>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <red key>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.5,
+   "go to <red key>, pick up <red key>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <red key>, <blue door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <red key>, pick up <red key>": 0.3333333333333333,
+   "go to <blue door>, open <blue door>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <blue key>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.5,
+   "go to <blue key>, pick up <blue key>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <blue key>, <blue door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <blue key>, pick up <blue key>": 0.3333333333333333,
+   "go to <blue door>, open <blue door>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <red key>, <blue key>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <red key>, pick up <red key>": 0.3333333333333333,
+   "go to <blue key>, pick up <blue key>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <red key>, <blue key>, <blue door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.25,
+   "go to <red key>, pick up <red key>": 0.25,
+   "go to <blue key>, pick up <blue key>": 0.25,
+   "go to <blue door>, open <blue door>": 0.25
+  },
+  "raw": []
+ },
+ "Agent sees <blue key>, <red key>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <blue key>, pick up <blue key>": 0.3333333333333333,
+   "go to <red key>, pick up <red key>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <blue key>, <red key>, <blue door>, holds <nothing>.": {
+  "probs": {
+   "explore": 0.25,
+   "go to <blue key>, pick up <blue key>": 0.25,
+   "go to <red key>, pick up <red key>": 0.25,
+   "go to <blue door>, open <blue door>": 0.25
+  },
+  "raw": []
+ },
+ "Agent sees <nothing>, holds <red key>.": {
+  "probs": {
+   "explore": 0.5,
+   "drop <red key>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <blue door>, holds <red key>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <blue door>, open <blue door>": 0.3333333333333333,
+   "drop <red key>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <blue key>, holds <red key>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <blue key>, pick up <blue key>": 0.3333333333333333,
+   "drop <red key>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <blue key>, <blue door>, holds <red key>.": {
+  "probs": {
+   "explore": 0.25,
+   "go to <blue key>, pick up <blue key>": 0.25,
+   "go to <blue door>, open <blue door>": 0.25,
+   "drop <red key>": 0.25
+  },
+  "raw": []
+ },
+ "Agent sees <nothing>, holds <blue key>.": {
+  "probs": {
+   "explore": 0.5,
+   "drop <blue key>": 0.5
+  },
+  "raw": []
+ },
+ "Agent sees <blue door>, holds <blue key>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <blue door>, open <blue door>": 0.3333333333333333,
+   "drop <blue key>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <red key>, holds <blue key>.": {
+  "probs": {
+   "explore": 0.3333333333333333,
+   "go to <red key>, pick up <red key>": 0.3333333333333333,
+   "drop <blue key>": 0.3333333333333333
+  },
+  "raw": []
+ },
+ "Agent sees <red key>, <blue door>, holds <blue key>.": {
+  "probs": {
+   "explore": 0.25,
+   "go to <red key>, pick up <red key>": 0.25,
+   "go to <blue door>, open <blue door>": 0.25,
+   "drop <blue key>": 0.25
+  },
+  "raw": []
+ }
+}

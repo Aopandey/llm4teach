@@ -17,10 +17,18 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..obs import DIR_VECS, UNSEEN, ObsView
-from .astar import astar, facing_poses, manhattan_to
+from ..obs import DIR_VECS, DOOR, DOOR_CLOSED, EMPTY, UNSEEN, ObsView
+from .astar import FORWARD, TURN_LEFT, TURN_RIGHT, astar, facing_poses, manhattan_to
 
 PICKUP, DROP, TOGGLE, DONE = 3, 4, 5, 6  # MiniGrid primitive actions (6 = "done", a no-op here)
+
+
+def _first_action(path: list[int], view: ObsView) -> int:
+    """Next action of a planned path; a closed (unlocked) door in the way is opened first."""
+    fx, fy = view.front_pos()
+    if path[0] == FORWARD and view.types[fx, fy] == DOOR and view.states[fx, fy] == DOOR_CLOSED:
+        return TOGGLE
+    return path[0]
 
 
 @dataclass(frozen=True)
@@ -39,7 +47,7 @@ class GoTo:
         path = astar(start, goals, passable, manhattan_to(goals) if goals else None)
         if path is None:
             return None, False  # unreachable with what the agent knows: stuck, not finished
-        return path[0], False
+        return _first_action(path, view), False
 
 
 def _reachable_unseen(view: ObsView, passable: np.ndarray) -> np.ndarray:
@@ -90,7 +98,27 @@ class Explore:
         path = astar((*view.agent_pos, view.agent_dir), goals, passable)
         if not path:
             return None, True  # nothing (reachable) left to explore
-        return path[0], False
+        return _first_action(path, view), False
+
+
+@dataclass(frozen=True)
+class DropNearby:
+    """Drop the held object at the nearest free spot: in front if empty, else turn toward a free
+    neighbouring cell first (paper App. A.4). Used for KeyCorridor, where the agent must drop the
+    key next to the ball; the DoorKey tasks keep the authors' one-step primitive drop."""
+
+    def __call__(self, view: ObsView) -> tuple[int | None, bool]:
+        if view.carrying is None:
+            return None, True
+        fx, fy = view.front_pos()
+        if view.types[fx, fy] == EMPTY:
+            return DROP, True
+        ax, ay, d = *view.agent_pos, view.agent_dir
+        for turn, side in ((TURN_LEFT, (d - 1) % 4), (TURN_RIGHT, (d + 1) % 4), (TURN_LEFT, (d + 2) % 4)):
+            dx, dy = DIR_VECS[side]
+            if view.types[ax + dx, ay + dy] == EMPTY:
+                return turn, False
+        return None, False  # boxed in: nowhere to drop
 
 
 @dataclass(frozen=True)
@@ -124,5 +152,5 @@ def execute_plan(plan: list, view: ObsView) -> int:
     return DONE
 
 
-__all__ = ["GoTo", "Explore", "Primitive", "Pickup", "Drop", "Open", "execute_plan",
+__all__ = ["GoTo", "Explore", "DropNearby", "Primitive", "Pickup", "Drop", "Open", "execute_plan",
            "PICKUP", "DROP", "TOGGLE", "DONE"]

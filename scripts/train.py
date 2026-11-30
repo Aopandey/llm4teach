@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import os
 import time
 from pathlib import Path
@@ -38,6 +39,8 @@ def main(argv=None) -> Path:
     p.add_argument("--method", required=True, choices=["baseline", "llm4teach", "hrl"])
     p.add_argument("--teacher", default="Qwen3-8B")
     p.add_argument("--teacher-method", default="sample", choices=["sample", "logits", "hard"])
+    p.add_argument("--confidence-weighting", action="store_true",
+                   help="our improvement: weight each state's KL by the teacher's confidence 1 - H(pi_T)/log|A|")
     p.add_argument("--iters", type=int, default=3000)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--lam0", type=float, default=10.0)
@@ -55,19 +58,22 @@ def main(argv=None) -> Path:
     rng = np.random.default_rng(args.seed)
     env, eval_env = make_env(args.task), make_env(args.task)
     if args.method == "hrl":
-        env, eval_env = OptionActions(env), OptionActions(eval_env)
+        kc = args.task == "KeyCorridor"
+        env, eval_env = OptionActions(env, drop_nearby=kc), OptionActions(eval_env, drop_nearby=kc)
     env.reset(seed=args.seed)  # later resets continue this RNG stream
 
     model = ActorCritic(env.observation_space["image"].shape, env.action_space.n)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3, eps=1e-8)
     teacher = None
     if args.method == "llm4teach":
-        cache = ROOT / "results" / "teacher_cache" / args.teacher / f"{args.task}_{args.teacher_method}.json"
+        cache_method = "sample" if args.teacher_method == "hard" else args.teacher_method  # hard = commit to one sampled plan
+        cache = ROOT / "results" / "teacher_cache" / args.teacher / f"{args.task}_{cache_method}.json"
         if not cache.exists():
             raise SystemExit(f"no teacher cache at {cache}; run scripts/eval_llm_solely.py first")
         teacher = LLMTeacher(args.task, None, method=args.teacher_method, cache_path=cache, seed=args.seed)
 
-    label = args.label or (args.method if teacher is None else f"llm4teach_{args.teacher}_{args.teacher_method}")
+    label = args.label or (args.method if teacher is None else f"llm4teach_{args.teacher}_{args.teacher_method}"
+                                                               + ("_cw" if args.confidence_weighting else ""))
     out = ROOT / "results" / "runs" / args.task / label / f"seed{args.seed}"
     out.mkdir(parents=True, exist_ok=True)
     log = (out / "log.csv").open("w", newline="")
@@ -88,7 +94,11 @@ def main(argv=None) -> Path:
                     values, batch["old_values"][idx], batch["returns"][idx], dist.entropy(),
                 )
                 if lam > 0:
-                    loss = loss + lam * distill.distill_loss(dist.logits, batch["teacher_probs"][idx])  # logits = log-probs
+                    teacher_probs = batch["teacher_probs"][idx]
+                    weights = None
+                    if args.confidence_weighting:  # 1 when the teacher is certain, 0 when it is uniform over all actions
+                        weights = 1 + torch.xlogy(teacher_probs, teacher_probs).sum(-1) / math.log(teacher_probs.shape[-1])
+                    loss = loss + lam * distill.distill_loss(dist.logits, teacher_probs, weights)  # logits = log-probs
                 opt.zero_grad()
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 0.5)

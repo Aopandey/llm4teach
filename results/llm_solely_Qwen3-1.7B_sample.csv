@@ -3,3 +3,4 @@ SimpleDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,150.0,6,0,0.2
 ColoredDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,150.0,18,0,0.3
 LavaDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,149.4,6,0,0.2
 DivergedDoorKey,Qwen3-1.7B,sample,500,0.0,0.0,60.0,9,5,0.1
+KeyCorridor,Qwen3-1.7B,sample,500,0.0,0.0,270.0,12,12,1.1

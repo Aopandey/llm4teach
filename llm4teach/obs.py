@@ -21,6 +21,8 @@ KEY = OBJECT_TO_IDX["key"]
 GOAL = OBJECT_TO_IDX["goal"]
 LAVA = OBJECT_TO_IDX["lava"]
 DOOR_OPEN = STATE_TO_IDX["open"]
+DOOR_CLOSED = STATE_TO_IDX["closed"]  # unlocked: one toggle opens it (KeyCorridor); DoorKey doors are all locked
+DOOR_LOCKED = STATE_TO_IDX["locked"]
 
 # Direction index -> (dx, dy): 0=E, 1=S, 2=W, 3=N (MiniGrid convention)
 DIR_VECS = ((1, 0), (0, 1), (-1, 0), (0, -1))
@@ -66,7 +68,8 @@ class ObsView:
     def passable_mask(self, lava_passable: bool) -> np.ndarray:
         """Cells the agent may step onto, using remembered information only."""
         t = self.types
-        mask = (t == EMPTY) | (t == GOAL) | ((t == DOOR) & (self.states == DOOR_OPEN))
+        # closed-but-unlocked doors count as walkable: the options open them on the way (see options._first_action)
+        mask = (t == EMPTY) | (t == GOAL) | ((t == DOOR) & (self.states != DOOR_LOCKED))
         if lava_passable:
             mask |= t == LAVA
         mask[self.agent_pos] = True

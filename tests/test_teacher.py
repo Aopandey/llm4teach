@@ -109,7 +109,7 @@ def test_all_descriptions_covers_every_reachable_state():
     from llm4teach.text import describe
     from llm4teach.text.describe import all_descriptions
 
-    counts = {"SimpleDoorKey": 6, "ColoredDoorKey": 18, "LavaDoorKey": 6, "DivergedDoorKey": 9}
+    counts = {"SimpleDoorKey": 6, "ColoredDoorKey": 18, "LavaDoorKey": 6, "DivergedDoorKey": 9, "KeyCorridor": 12}
     rng = np.random.default_rng(0)
     for task in TASKS:
         known = {text for text, _, _ in all_descriptions(task)}

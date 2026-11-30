@@ -4,12 +4,14 @@ import gymnasium as gym
 
 from .doorkey import ColoredDoorKeyEnv, DivergedDoorKeyEnv, LavaDoorKeyEnv, SimpleDoorKeyEnv
 from .history import NO_AGENT, HistoryEnv
+from .keycorridor import KeyCorridorEnv
 
 TASKS = {
     "SimpleDoorKey": SimpleDoorKeyEnv,
     "ColoredDoorKey": ColoredDoorKeyEnv,
     "LavaDoorKey": LavaDoorKeyEnv,
     "DivergedDoorKey": DivergedDoorKeyEnv,
+    "KeyCorridor": KeyCorridorEnv,  # generalization test
 }
 
 

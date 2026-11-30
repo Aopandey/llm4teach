@@ -22,11 +22,15 @@ module load miniconda3/25.9.1
 eval "$(conda shell.bash hook)"
 
 echo "== 1/4 conda env with habitat-sim (headless + bullet physics) =="
-if [ ! -d "$ENV" ]; then
-  conda create -y -p "$ENV" python=3.9 cmake=3.14.0
-  conda install -y -p "$ENV" habitat-sim withbullet headless -c conda-forge -c aihabitat
+# --override-channels: only conda-forge + aihabitat, so Anaconda's default channels (which now require
+# accepting Anaconda's Terms of Service) are never used.
+if [ ! -x "$ENV/bin/python" ]; then
+  rm -rf "$ENV"  # leftover of a failed attempt (this folder is created only by this script)
+  conda create -y -p "$ENV" --override-channels -c conda-forge python=3.9 cmake=3.14.0
 fi
 conda activate "$ENV"
+python -c "import habitat_sim" 2>/dev/null \
+  || conda install -y -p "$ENV" --override-channels -c conda-forge -c aihabitat habitat-sim withbullet headless
 python -c "import habitat_sim; print('habitat-sim', habitat_sim.__version__)"
 
 echo "== 2/4 habitat-lab + habitat-baselines =="

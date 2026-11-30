@@ -1,0 +1,87 @@
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 0 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 1 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 2 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-4B --seed 0 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-4B --seed 1 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-4B --seed 2 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher random --seed 0 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher random --seed 1 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher random --seed 2 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 0 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 1 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 2 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-4B --seed 0 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-4B --seed 1 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-4B --seed 2 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher random --seed 0 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher random --seed 1 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher random --seed 2 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 0 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 1 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 2 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-4B --seed 0 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-4B --seed 1 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-4B --seed 2 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher random --seed 0 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher random --seed 1 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher random --seed 2 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 0 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 1 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-1.7B --seed 2 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-4B --seed 0 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-4B --seed 1 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-4B --seed 2 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher random --seed 0 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher random --seed 1 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher random --seed 2 --iters 5000
+--task KeyCorridor --method baseline --teacher Qwen3-8B --seed 0 --iters 5000
+--task KeyCorridor --method baseline --teacher Qwen3-8B --seed 1 --iters 5000
+--task KeyCorridor --method baseline --teacher Qwen3-8B --seed 2 --iters 5000
+--task KeyCorridor --method hrl --teacher Qwen3-8B --seed 0 --iters 5000
+--task KeyCorridor --method hrl --teacher Qwen3-8B --seed 1 --iters 5000
+--task KeyCorridor --method hrl --teacher Qwen3-8B --seed 2 --iters 5000
+--task KeyCorridor --method llm4teach --teacher Qwen3-8B --seed 0 --iters 5000
+--task KeyCorridor --method llm4teach --teacher Qwen3-8B --seed 1 --iters 5000
+--task KeyCorridor --method llm4teach --teacher Qwen3-8B --seed 2 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 0 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 1 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 2 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 0 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 1 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 2 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 0 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 1 --iters 5000
+--task SimpleDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 2 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 0 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 1 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 2 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 0 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 1 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 2 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 0 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 1 --iters 5000
+--task ColoredDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 2 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 0 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 1 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 2 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 0 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 1 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 2 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 0 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 1 --iters 5000
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 2 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 0 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 1 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-1.7B --confidence-weighting --seed 2 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 0 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 1 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-4B --confidence-weighting --seed 2 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 0 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 1 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --confidence-weighting --seed 2 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --teacher-method hard --seed 0 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --teacher-method hard --seed 1 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --teacher-method hard --seed 2 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --teacher-method logits --seed 0 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --teacher-method logits --seed 1 --iters 5000
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --teacher-method logits --seed 2 --iters 5000

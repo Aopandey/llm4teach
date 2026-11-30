@@ -69,6 +69,10 @@ def main() -> None:
         }
         rows.append(row)
         print(row, flush=True)
+    if out.exists():  # keep earlier rows for tasks not re-run this time
+        done = {r["task"] for r in rows}
+        with out.open(newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["task"] not in done] + rows
     with out.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0].keys())
         writer.writeheader()

@@ -16,6 +16,13 @@ _RULES = {
         "In a locked 2D grid room, agent can only open door while holding a key that matches "
         "color of door. Agent can only hold one object."
     ),
+    # Generalization task (not in the paper): same instruction style, new goal and rules.
+    "KeyCorridor": (
+        "In a 2D grid with several rooms connected by doors, there is an agent whose task is to pick up "
+        "the ball. The ball is in a room behind a locked door, which can only be opened while agent holds "
+        "the key. Other doors open freely while exploring. Agent can only hold one object, so it must drop "
+        "an object before picking up another."
+    ),
 }
 
 _STEPS = (

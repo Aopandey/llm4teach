@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from ..obs import ObsView
-from ..options import execute_plan
+from ..options import Drop, DropNearby, execute_plan
 from ..text import describe
 from .parse import extract_plan, plan_to_options
 from .prompts import system_prompt
@@ -37,7 +37,7 @@ def candidate_plans(coords: dict[str, tuple[int, int]], holding: str | None) -> 
     """Plans scored by the logits method: one per sensible use of each seen object."""
     plans = ["explore"]
     for name in coords:
-        if "key" in name:
+        if "key" in name or name == "ball":
             plans.append(f"go to <{name}>, pick up <{name}>")
         elif "door" in name:
             plans.append(f"go to <{name}>, open <{name}>")
@@ -59,7 +59,8 @@ class LLMTeacher:
             self.cache = json.loads(self.cache_path.read_text())
             if method != "logits":  # re-parse stored answers so parser fixes apply without new LLM calls
                 for entry in self.cache.values():
-                    entry["probs"] = self._frequencies(entry["raw"])
+                    if entry["raw"]:  # hand-made caches (the random-teacher control) have no raw answers
+                        entry["probs"] = self._frequencies(entry["raw"])
         self.llm_calls = 0
 
     @staticmethod
@@ -110,6 +111,7 @@ class LLMTeacher:
             probs = {plans[self.rng.choice(len(plans), p=list(probs.values()))]: 1.0}
         dist = np.zeros(N_ACTIONS)
         for plan, p in probs.items():
-            options = plan_to_options(plan, coords, self.lava_passable) if plan != "<unparsable>" else []
+            drop = DropNearby() if self.task == "KeyCorridor" else Drop
+            options = plan_to_options(plan, coords, self.lava_passable, drop) if plan != "<unparsable>" else []
             dist[execute_plan(options, view)] += p
         return dist / dist.sum()

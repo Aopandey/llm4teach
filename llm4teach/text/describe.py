@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from itertools import permutations
 
-from ..obs import ObsView
+from ..obs import DOOR_LOCKED, ObsView
 
 
 def describe(view: ObsView, task: str, mention_lava: bool = False) -> tuple[str, dict[str, tuple[int, int]]]:
@@ -32,8 +32,14 @@ def describe(view: ObsView, task: str, mention_lava: bool = False) -> tuple[str,
 
     for key in view.objects("key"):
         add(f"{key.color} key" if use_color else "key", key.pos)
+    for ball in view.objects("ball"):  # only KeyCorridor has a ball
+        add("ball", ball.pos)
     for i, door in enumerate(view.objects("door"), start=1):
-        if task == "DivergedDoorKey":
+        if task == "KeyCorridor":
+            # ordinary closed doors are handled by the options; only the locked door matters to the plan
+            if door.state == DOOR_LOCKED:
+                add("locked door", door.pos)
+        elif task == "DivergedDoorKey":
             add(f"door{i}", door.pos)
         else:
             add(f"{door.color} door" if use_color else "door", door.pos)
@@ -54,10 +60,13 @@ def describe(view: ObsView, task: str, mention_lava: bool = False) -> tuple[str,
 def all_descriptions(task: str) -> list[tuple[str, list[str], str | None]]:
     """Every c(s) that `describe` can produce for a task: (text, object names, held name or None).
 
-    The set is tiny (6 / 18 / 6 / 9 per task), which is why the LLM teacher is a lookup table.
+    The set is tiny (6 / 18 / 6 / 9 / 12 per task), which is why the LLM teacher is a lookup table.
     Must stay in sync with `describe` (checked in tests/test_teacher.py).
     """
-    if task == "ColoredDoorKey":
+    ball_sets = [[]]
+    if task == "KeyCorridor":  # holding the ball ends the episode, so it is never "held" in a description
+        keys, door_sets, held_options, ball_sets = ["key"], [[], ["locked door"]], ["key"], [[], ["ball"]]
+    elif task == "ColoredDoorKey":
         keys, door_sets, held_options = ["red key", "blue key"], [[], ["blue door"]], ["red key", "blue key"]
     elif task == "DivergedDoorKey":
         keys, door_sets, held_options = ["key"], [[], ["door1"], ["door1", "door2"]], ["key"]
@@ -68,8 +77,9 @@ def all_descriptions(task: str) -> list[tuple[str, list[str], str | None]]:
         free = [k for k in keys if k != held]
         for n in range(len(free) + 1):
             for seen_keys in permutations(free, n):  # keys appear in map order, so any order is possible
-                for doors in door_sets:
-                    names = [*seen_keys, *doors]
-                    seen = ", ".join(f"<{x}>" for x in names) if names else "<nothing>"
-                    out.append((f"Agent sees {seen}, holds <{held or 'nothing'}>.", names, held))
+                for balls in ball_sets:
+                    for doors in door_sets:
+                        names = [*seen_keys, *balls, *doors]
+                        seen = ", ".join(f"<{x}>" for x in names) if names else "<nothing>"
+                        out.append((f"Agent sees {seen}, holds <{held or 'nothing'}>.", names, held))
     return out

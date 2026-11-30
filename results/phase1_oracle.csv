@@ -3,5 +3,6 @@ SimpleDoorKey,1000,1.0,0.8788,20.21
 ColoredDoorKey,1000,0.998,0.846,25.64
 LavaDoorKey,1000,1.0,0.8774,20.43
 DivergedDoorKey,1000,1.0,0.6364,24.24
+KeyCorridor,1000,1.0,0.8962,31.14
 "LavaDoorKey (lava walkable, as in authors' skills)",1000,0.752,0.6665,17.21
 "DivergedDoorKey (repo config: 20x20 room, 150 steps)",1000,0.714,0.2729,116.41

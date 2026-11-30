@@ -41,10 +41,14 @@ class HistoryEnv(MiniGridEnv):
             see_through_walls=False,
             **kwargs,
         )
-        self.seen = np.zeros((width, height), dtype=bool)
+        self._init_memory()
+
+    def _init_memory(self) -> None:
+        """Memory mask + (W, H, 4) observation space. Also called by envs that reuse this class's methods."""
+        self.seen = np.zeros((self.width, self.height), dtype=bool)
         self.observation_space = spaces.Dict(
             {
-                "image": spaces.Box(0, 255, (width, height, 4), dtype=np.uint8),
+                "image": spaces.Box(0, 255, (self.width, self.height, 4), dtype=np.uint8),
                 "direction": self.observation_space["direction"],
                 "mission": self.observation_space["mission"],
             }
