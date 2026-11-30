@@ -3,6 +3,7 @@
 # (cached Qwen3-8B teacher, no GPU). Expected: eval success climbs toward ~0.9 in ~10 min.
 # Submit from the repo root:  mkdir -p logs && sbatch scripts/slurm/smoke_minigrid.sbatch
 #SBATCH --job-name=llm4teach-smoke
+#SBATCH --account=r.venkatesaramani
 #SBATCH --partition=short
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
