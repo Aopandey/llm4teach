@@ -10,6 +10,7 @@
 #SBATCH --output=logs/%x-%j.out
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
+module load python/3.13.5  # the venv was built with this Python; its libraries must be on the path
 source .venv/bin/activate
 python -m pytest -q
 python scripts/train.py --task SimpleDoorKey --method llm4teach --teacher Qwen3-8B --iters 151 --eval-every 25 --label smoke_llm4teach
