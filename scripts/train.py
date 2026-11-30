@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import time
 from pathlib import Path
 
@@ -49,7 +50,8 @@ def main(argv=None) -> Path:
     args = p.parse_args(argv)
 
     torch.manual_seed(args.seed)
-    torch.set_num_threads(1)  # many small runs in parallel beat one run using all cores
+    # 1 thread locally; under Slurm use the CPUs the job asked for (4 threads ~2.2x faster network updates)
+    torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", 1)))
     rng = np.random.default_rng(args.seed)
     env, eval_env = make_env(args.task), make_env(args.task)
     if args.method == "hrl":

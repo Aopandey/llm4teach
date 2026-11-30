@@ -1,13 +1,14 @@
 #!/bin/bash
 # Main experiment grid (paper Fig. 3 / Table 3): 4 tasks x {baseline, hrl, llm4teach(Qwen3-8B)} x 3 seeds = 36 runs,
-# one CPU each, all in parallel. Iterations follow the paper: 10k for SimpleDoorKey, 20k for the others.
+# 4 CPUs each (measured: ~30% faster per iteration than 1 CPU; GPUs don't help this CPU-bound loop),
+# all in parallel. Iterations follow the paper: 10k for SimpleDoorKey, 20k for the others.
 # Submit from the repo root:  mkdir -p logs && sbatch scripts/slurm/grid_main.sbatch
 # Each run writes results/runs/<task>/<method>/seed<n>/log.csv as it goes.
 #SBATCH --job-name=llm4teach-grid
 #SBATCH --account=r.venkatesaramani
 #SBATCH --partition=short
-#SBATCH --cpus-per-task=1
-#SBATCH --mem=4G
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=6G
 #SBATCH --time=40:00:00  # slowest run (20k failing iterations) measured at ~18 h on Explorer; short allows 48 h
 #SBATCH --array=0-35
 #SBATCH --output=logs/%x-%A_%a.out
