@@ -42,8 +42,11 @@ pip install -e "$LAB/habitat-lab" -e "$LAB/habitat-baselines"
 
 echo "== 3/4 rearrangement assets (ReplicaCAD scenes, YCB objects, Fetch robot, pick episodes) =="
 cd "$LAB"
-if [ ! -d data/replica_cad ]; then
-  python -m habitat_sim.utils.datasets_download --uids rearrange_task_assets --data-path data/ --no-replace
+command -v git-lfs >/dev/null || conda install -y -p "$ENV" --override-channels -c conda-forge git-lfs  # downloader needs `git lfs pull`
+if [ ! -f data/.rearrange_assets_ok ]; then
+  # --replace: redo any dataset left half-downloaded by a failed attempt (only inside habitat-lab/data)
+  python -m habitat_sim.utils.datasets_download --uids rearrange_task_assets --data-path data/ --replace
+  touch data/.rearrange_assets_ok
 fi
 du -sh data
 

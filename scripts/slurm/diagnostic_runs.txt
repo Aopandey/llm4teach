@@ -1,0 +1,18 @@
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 0 --iters 4000 --i2 1000000000 --label diag_never_remove
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 1 --iters 4000 --i2 1000000000 --label diag_never_remove
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 2 --iters 4000 --i2 1000000000 --label diag_never_remove
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 0 --iters 4000 --i1 1980 --i2 3000 --label diag_code_schedule
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 1 --iters 4000 --i1 1980 --i2 3000 --label diag_code_schedule
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 2 --iters 4000 --i1 1980 --i2 3000 --label diag_code_schedule
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 0 --iters 4000 --lr 0.0003 --label diag_lr3e-4
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 1 --iters 4000 --lr 0.0003 --label diag_lr3e-4
+--task DivergedDoorKey --method llm4teach --teacher Qwen3-8B --seed 2 --iters 4000 --lr 0.0003 --label diag_lr3e-4
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 0 --iters 4000 --i2 1000000000 --label diag_never_remove
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 1 --iters 4000 --i2 1000000000 --label diag_never_remove
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 2 --iters 4000 --i2 1000000000 --label diag_never_remove
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 0 --iters 4000 --i1 1980 --i2 3000 --label diag_code_schedule
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 1 --iters 4000 --i1 1980 --i2 3000 --label diag_code_schedule
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 2 --iters 4000 --i1 1980 --i2 3000 --label diag_code_schedule
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 0 --iters 4000 --lr 0.0003 --label diag_lr3e-4
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 1 --iters 4000 --lr 0.0003 --label diag_lr3e-4
+--task LavaDoorKey --method llm4teach --teacher Qwen3-8B --seed 2 --iters 4000 --lr 0.0003 --label diag_lr3e-4

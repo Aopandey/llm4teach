@@ -47,6 +47,7 @@ def main(argv=None) -> Path:
     p.add_argument("--lam-c", type=float, default=0.1)
     p.add_argument("--i1", type=int, default=1000)
     p.add_argument("--i2", type=int, default=2000)
+    p.add_argument("--lr", type=float, default=1e-3, help="Adam learning rate (paper Table 1: 1e-3)")
     p.add_argument("--eval-every", type=int, default=10)
     p.add_argument("--eval-episodes", type=int, default=10)
     p.add_argument("--label", default=None, help="run folder name (default: method[_teacher_teachermethod])")
@@ -63,7 +64,7 @@ def main(argv=None) -> Path:
     env.reset(seed=args.seed)  # later resets continue this RNG stream
 
     model = ActorCritic(env.observation_space["image"].shape, env.action_space.n)
-    opt = torch.optim.Adam(model.parameters(), lr=1e-3, eps=1e-8)
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr, eps=1e-8)
     teacher = None
     if args.method == "llm4teach":
         cache_method = "sample" if args.teacher_method == "hard" else args.teacher_method  # hard = commit to one sampled plan

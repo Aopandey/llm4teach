@@ -18,6 +18,7 @@ cd "$SLURM_SUBMIT_DIR"
 module load python/3.13.5
 source .venv/bin/activate
 
-ARGS=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" scripts/slurm/extension_runs.txt)
+RUNS=${1:-scripts/slurm/extension_runs.txt}  # another run list can be passed: sbatch --array=0-N grid_extensions.sbatch <file>
+ARGS=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$RUNS")
 echo "run $SLURM_ARRAY_TASK_ID: $ARGS"
 python scripts/train.py $ARGS
