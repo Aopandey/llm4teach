@@ -11,7 +11,11 @@ Methods use very different numbers of environment steps per iteration (a failing
 budget = the smallest total env steps reached by any included run in that comparison and task.
 
 Outputs (results/summary/):
-  comparisons.csv        per comparison x task x method, all at that comparison's matched budget:
+  comparisons.csv        per comparison x task x method, at two matched budgets (budget_kind):
+                         full_run = smallest total env steps of any included run;
+                         end_of_guidance = fewest env steps any teacher-guided run had used when its
+                         teacher was removed (iteration 2000) - every method is cut there, so methods
+                         are compared before the post-removal collapse:
                          success / return at budget (mean +- std over seeds of each seed's last 10
                          evaluations before the budget), env steps to 80% success (median over seeds;
                          seeds that never get there are counted), AUC = mean smoothed success over [0, budget]
@@ -117,15 +121,26 @@ def at_budget(runs: list[pd.DataFrame], b: int) -> dict:
     }
 
 
+def guidance_budget(data: pd.DataFrame, task: str, methods: list[str]) -> int | None:
+    """End of guidance: the fewest env steps any teacher-guided run had used when its teacher was removed."""
+    ends = [s.loc[s["iteration"] >= TEACHER_OFF_ITER, "env_steps"].min()
+            for m in methods if m.startswith("llm4teach") for s in seeds_of(data, task, m)]
+    ends = [e for e in ends if not np.isnan(e)]
+    return int(min(ends)) if ends else None
+
+
 def comparison_table(data: pd.DataFrame) -> pd.DataFrame:
+    """Each comparison at two matched budgets: the full run, and the end of the teacher-guidance phase."""
     rows = []
     for name, _title, tasks, methods, _alone in COMPARISONS:
         for task in tasks:
-            b = budget(data, task, methods)
-            for m in methods:
-                runs = seeds_of(data, task, m)
-                if runs and b:
-                    rows.append({"comparison": name, "task": task, "method": m, **at_budget(runs, b)})
+            for kind, b in [("full_run", budget(data, task, methods)),
+                            ("end_of_guidance", guidance_budget(data, task, methods))]:
+                for m in methods:
+                    runs = seeds_of(data, task, m)
+                    if runs and b:
+                        rows.append({"comparison": name, "budget_kind": kind, "task": task, "method": m,
+                                     **at_budget(runs, b)})
     return pd.DataFrame(rows).round(3)
 
 
