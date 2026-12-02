@@ -53,8 +53,12 @@ fi
 for repo in data/versioned_data/*/; do
   if [ -d "$repo/.git" ]; then (cd "$repo" && git lfs pull); fi
 done
-left=$(find -L data/versioned_data -type f -size -1k -not -path "*/.git/*" \
-       -exec grep -l "git-lfs.github.com/spec" {} + 2>/dev/null | wc -l)
+# grep exits 1 when a batch has no matches: treat that as clean, but let real scan errors (exit 2) stop the job.
+# -size -1024c = under 1024 bytes (-size -1k would match only empty files: find rounds sizes up to whole KiB).
+left=$(find -L data/versioned_data -type f -size -1024c \
+  -not -path '*/.git/*' \
+  -exec sh -c 'grep -lFx "version https://git-lfs.github.com/spec/v1" "$@" || [ "$?" -eq 1 ]' sh {} + \
+  | wc -l)
 echo "git-lfs placeholder files left: $left"
 [ "$left" -eq 0 ] || { echo "ERROR: datasets still contain git-lfs placeholders"; exit 1; }
 du -sh data/versioned_data/*
