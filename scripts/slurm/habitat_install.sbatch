@@ -48,7 +48,16 @@ if [ ! -f data/.rearrange_assets_ok ]; then
   python -m habitat_sim.utils.datasets_download --uids rearrange_task_assets --data-path data/ --replace
   touch data/.rearrange_assets_ok
 fi
-du -sh data
+# The first attempt cloned the datasets before git-lfs existed, leaving 130-byte pointer files instead of
+# meshes. Fetch the real files in every dataset repo (quick no-op once done), then verify none are left.
+for repo in data/versioned_data/*/; do
+  if [ -d "$repo/.git" ]; then (cd "$repo" && git lfs pull); fi
+done
+left=$(find -L data/versioned_data -type f -size -1k -not -path "*/.git/*" \
+       -exec grep -l "git-lfs.github.com/spec" {} + 2>/dev/null | wc -l)
+echo "git-lfs placeholder files left: $left"
+[ "$left" -eq 0 ] || { echo "ERROR: datasets still contain git-lfs placeholders"; exit 1; }
+du -sh data/versioned_data/*
 
 echo "== 4/4 headless GPU smoke test: random actions in RearrangePick =="
 nvidia-smi --query-gpu=name,memory.total --format=csv
