@@ -41,5 +41,22 @@ _EXAMPLE = (
 )
 
 
+# Habitat Nav&Pick (paper section 4.2): two options, Navigate and Pick, same 3-step CoT and answer format.
+_NAVPICK = (
+    "In a house, there is a robot whose task is to pick up a target object from a table. The robot "
+    "can only pick up an object when it is next to it. The robot can perform the following actions: "
+    "navigate to <object> or pick up <object>. Please clarify where the robot is and what it is "
+    "holding given the information provided. Then, please inference what the robot should do in "
+    "current state. Finally, please select the correct robot action."
+    "\nExample:\n"
+    "Agent is far from <cup>, holds <nothing>.\n"
+    "1. Where the robot is and what it holds: Robot is far from the cup and holds nothing.\n"
+    "2. What should the robot do: the robot should navigate to the cup and then pick it up.\n"
+    "3. Action: {navigate to <cup>, pick up <cup>}\n"
+)
+
+
 def system_prompt(task: str) -> str:
+    if task == "NavPick":
+        return _NAVPICK
     return _RULES.get(task, _RULES["default"]) + _STEPS + _EXAMPLE

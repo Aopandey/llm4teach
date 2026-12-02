@@ -1,0 +1,36 @@
+{
+ "Agent is far from <object>, holds <nothing>.": {
+  "probs": {
+   "navigate to <object>, pick up <object>": 1.0
+  },
+  "raw": [
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object, and then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object, then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object, then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object, then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object, then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object and then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object, then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object and then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object, and then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is far from the object and is holding nothing.  \n2. What should the robot do: The robot should first navigate to the object, and then pick it up.  \n3. Action: {navigate to <object>, pick up <object>}"
+  ]
+ },
+ "Agent is next to <object>, holds <nothing>.": {
+  "probs": {
+   "pick up <object>": 1.0
+  },
+  "raw": [
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it and holding nothing.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it and holding nothing.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it and holding nothing.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it and holding nothing.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it and holding nothing.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it.  \n3. Action: {pick up <object>}",
+   "1. Where the robot is and what it holds: The robot is next to the object and holds nothing.  \n2. What should the robot do: The robot should pick up the object since it is next to it.  \n3. Action: {pick up <object>}"
+  ]
+ }
+}
