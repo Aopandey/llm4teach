@@ -58,6 +58,14 @@ METHODS = {  # run folder -> (legend name, colour, line style)
     "llm4teach_Qwen3-8B_logits": ("Soft, from logits (8B)", GREEN, ":"),
     **{f"llm4teach_{m}_sample_cw": (f"+ confidence weighting ({m})", c, "--")
        for m, c in [("Qwen3-8B", BLUE), ("Qwen3-4B", YELLOW), ("Qwen3-1.7B", MAGENTA)]},
+    # collapse diagnostic: same method (LLM4Teach, 8B), so same hue; the variant is the line style
+    "diag_never_remove": ("Teacher never removed", BLUE, "--"),
+    "diag_code_schedule": ("Authors' code schedule (teacher off at 3000)", BLUE, ":"),
+    "diag_lr3e-4": ("Learning rate 3e-4 (paper: 1e-3)", BLUE, "-."),
+    # main grid re-run at learning rate 3e-4 (same methods, same colours)
+    "llm4teach_Qwen3-8B_sample_lr3e-4": ("LLM4Teach, Qwen3-8B teacher", BLUE, "-"),
+    "hrl_lr3e-4": ("Hierarchical RL", ORANGE, "-"),
+    "baseline_lr3e-4": ("Baseline RL (PPO)", AQUA, "-"),
 }
 COMPARISONS = [  # (name, title, tasks, method folders, teacher acting alone)
     ("fig3_main", "Reproduction of paper Fig. 3", DOORKEY,
@@ -72,6 +80,11 @@ COMPARISONS = [  # (name, title, tasks, method folders, teacher acting alone)
      ["llm4teach_Qwen3-8B_sample", "llm4teach_Qwen3-8B_logits", "llm4teach_Qwen3-8B_hard"], None),
     ("keycorridor", "Generalization: KeyCorridor (not in the paper)", ["KeyCorridor"],
      ["llm4teach_Qwen3-8B_sample", "hrl", "baseline"], "Qwen3-8B"),
+    ("collapse_diagnostic", "Why the student collapses after the teacher is removed (LLM4Teach, Qwen3-8B)",
+     ["DivergedDoorKey", "LavaDoorKey"],
+     ["llm4teach_Qwen3-8B_sample", "diag_never_remove", "diag_code_schedule", "diag_lr3e-4"], "Qwen3-8B"),
+    ("fig3_lr3e-4", "Reproduction of paper Fig. 3 at learning rate 3e-4 (all methods)", DOORKEY,
+     ["llm4teach_Qwen3-8B_sample_lr3e-4", "hrl_lr3e-4", "baseline_lr3e-4"], "Qwen3-8B"),
 ]
 TEACHER_OFF_ITER = 2000  # lambda_i reaches 0 (paper App. A.7)
 
@@ -217,7 +230,8 @@ def figure(data, name, title, tasks, methods, alone, out: Path) -> bool:
         for h, lab in zip(*ax.get_legend_handles_labels()):
             handles.setdefault(lab, h)
     fig.legend(list(handles.values()), list(handles), loc="upper center",
-               ncol=min(4, len(handles)), frameon=False, fontsize=8.5, labelcolor=INK, bbox_to_anchor=(0.5, 0.955))
+               ncol=min(4 if len(tasks) >= 3 else 2, len(handles)), frameon=False, fontsize=8.5, labelcolor=INK,
+               bbox_to_anchor=(0.5, 0.955))
     fig.suptitle(title, color=INK, fontsize=12, y=0.995)
     fig.text(0.5, 0.005, "Completed runs only (seeds per panel: comparisons.csv). Mean over seeds, band = ±1 std, "
              "each seed smoothed over 10 evaluations.\nDotted line: teacher removed (iteration 2000).",

@@ -340,3 +340,24 @@ Abstracts checked. Read the full papers before citing details.
 3. The 4B teacher in the extensions
 4. Extra seeds for KeyCorridor
 5. Habitat Tier 2
+
+## 14. Collapse after teacher removal: diagnosed (Dec 2)
+
+**What happened:** with the paper's hyperparameters (lr 1e-3, teacher removed at iteration 2000), the LLM4Teach student reaches 60–96% success while guided, then collapses to about 0% within roughly 500 iterations on Colored, Lava and Diverged.
+
+**Diagnostic:** 18 runs on Diverged and Lava, 3 seeds each, success rate at iterations 3.5–4k (`results/summary/collapse_diagnostic.png`):
+
+| Variant | Lava | Diverged |
+|---|---|---|
+| Default | 1% | 26% |
+| Teacher never removed | 69% | 72% |
+| Authors' code schedule (off at 3000) | 11% (collapses later) | 44% |
+| **lr 3e-4** | **75%** | **94%** |
+
+**Conclusions**
+- Removing the teacher triggers the collapse, and delaying the removal only postpones it.
+- The cause is the learning rate. Without the KL anchor, PPO updates at lr 1e-3 destroy the policy. Once success reaches 0, reward is 0 everywhere and nothing is left to learn from.
+- With lr 3e-4 the student keeps improving **and surpasses its teacher** (Diverged: 94% vs the teacher's 66% acting alone). That's the paper's central claim, reproduced with one hyperparameter changed.
+- This matches the paper's own App. A.7 remarks about post-removal "oscillation" and only 1 of 4 schedules working. **Critique point:** the result is fragile to hyperparameters the paper doesn't discuss.
+
+**Next:** re-run the main grid with lr 3e-4 for all methods, so the comparison stays fair: `scripts/slurm/rerun_lr3e-4.txt`, 36 runs of 10k iterations.
