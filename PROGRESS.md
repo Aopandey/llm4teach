@@ -277,3 +277,5 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
 - **Scores:** the headline is success over all 50; a second score excludes the listed faults.
 - **Smoke test:** a listed episode is replaced by the next valid one in the same scene.
 - **Still to do:** freeze the list from the 50-episode screen, then check, then eval.
+
+**Screen job 12372905 (Dec 3): 1/50 flagged.** Only 35555 (v3_sc0_staging_11, step 2, plant–drawer contact, no robot contact) ends by `force_terminate` with the robot standing still. You confirmed it as the sole exclusion, and it's frozen in [scripts/slurm/navpick_sim_faults.json](scripts/slurm/navpick_sim_faults.json). **Next:** the check-only job, then the eval once it prints `CHECK PASSED`.
