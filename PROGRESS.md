@@ -236,3 +236,19 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
   2. `scripted`: the options alone, no LLM (upper bound).
   3. `teacher`: Qwen3-8B acting alone, using its cached answers.
 - **Habitat RL training (Tier 2): on hold.**
+
+**Check job 12369270 (Dec 3): navmesh OK, smoke test 0/5.**
+- **Navmesh:** OK in every scene checked.
+- **Arm never at rest:** in 4 episodes the robot reached and grasped the object, but `pick_success` never fired. The arm starts 0.17–0.34 m from `desired_resting_position` (habitat adds 0.1 rad of noise to each arm joint at reset), and our pick never moved the arm.
+- **Episode 35555** ended at step 2, before grasping.
+
+**Fixes (Dec 3):**
+- **`pick` is now multi-step:**
+  - It grasps once.
+  - Then, while holding, each step it drives the task's own arm controller (`arm_action`, at most 0.0125 rad per joint per step, grip kept on) toward the resting position.
+  - The step direction comes from the simulator's own end-effector Jacobian (each arm joint nudged, then restored before physics runs). `pick_success` is unchanged.
+- **Descriptions now say what the robot holds**, e.g. "next to <object>, holds <object>". The trace prints the description from before the step and the holding state after it.
+- **Every episode logs why it ended:** `force_terminate`, robot force, collisions and hold-constraint status on the last step.
+- **The job runs the check only** (the same 5 smoke episodes) unless submitted with `eval`.
+
+**Qwen3-8B in the holding state:** it answers "do nothing" (8/10 samples), because the prompt says "pick up the object" and nothing about the arm. In teacher-only mode it therefore grasps and stops. The prompt question is open.

@@ -1,8 +1,10 @@
 """Logic test for scripts/habitat_navpick.py with a fake Habitat (no habitat-sim on this machine).
 
 Checks the parts that do not depend on the simulator: navigation stepping toward the object, the
-reach check, magic grasp, plan composition, the fixed evaluation set, the navmesh check and the
-check-mode gate that stops the Slurm job, and success/episode accounting.
+reach check, the multi-step pick (grasp once, then the arm controller brings the end effector to rest),
+holding-aware descriptions, plan composition, the fixed evaluation set, the navmesh check and the
+check-mode gate that stops the Slurm job, the end-of-episode log, and success/episode accounting.
+The fake arm has linear forward kinematics, so its Jacobian is known exactly.
 """
 
 import csv
@@ -14,6 +16,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+
+REST = np.array([0.5, 0.0, 1.0])  # habitat.task.desired_resting_position
+ARM = np.array([[0.30, -0.20, 0.10, 0.25, 0.00, 0.10, 0.00],  # fake d(EE)/d(arm joints)
+                [0.10, 0.00, 0.30, 0.00, 0.20, 0.00, 0.10],
+                [0.00, 0.35, 0.00, -0.20, 0.10, 0.15, 0.05]])
+EE0 = REST + np.array([0.20, -0.15, -0.15])  # EE at zero arm joints: 0.29 m from rest, like the real starts
 
 
 class FakePath:
@@ -32,16 +40,29 @@ class FakePathfinder:
 
 
 class FakeAgent:
+    """Joint vector: 2 non-arm joints, then the 7 arm joints (habitat ids 15..21). Base frame = world."""
+
     def __init__(self, pos):
         self.base_pos, self.base_rot = np.array(pos, dtype=float), 0.0
+        self.sim_obj = types.SimpleNamespace(joint_positions=[0.0] * 9)
+        self.params = types.SimpleNamespace(arm_joints=list(range(15, 22)))
+        self.joint_pos_indices = {j: j - 13 for j in range(15, 22)}
+        identity = types.SimpleNamespace(transform_point=lambda p: p)
+        self.base_transformation = types.SimpleNamespace(inverted=lambda: identity)
+
+    def arm_q(self):
+        return np.array(self.sim_obj.joint_positions[2:])
+
+    def ee_transform(self):
+        return types.SimpleNamespace(translation=EE0 + ARM @ self.arm_q())
 
 
 class FakeGrasp:
     def __init__(self):
-        self.is_grasped, self.snap_idx = False, None
+        self.is_grasped, self.snap_idx, self.snaps = False, None, 0
 
     def snap_to_obj(self, obj_id):
-        self.is_grasped, self.snap_idx = True, obj_id
+        self.is_grasped, self.snap_idx, self.snaps = True, obj_id, self.snaps + 1
 
 
 class FakeEnv:
@@ -61,17 +82,27 @@ class FakeEnv:
             articulated_agent=FakeAgent(self.start), pathfinder=FakePathfinder(), grasp_mgr=FakeGrasp(),
             safe_snap_point=lambda p: np.array([p[0] - self.snap_gap, 0.0, p[2]]),  # floor point near the object
             scene_obj_ids=[7, 42], get_scene_pos=lambda: np.array([[0, 0, 0], self.obj], dtype=float))
-        self.task = types.SimpleNamespace(abs_targ_idx=1)
-        self.t = 0
+        self.task = types.SimpleNamespace(abs_targ_idx=1, desired_resting=REST)
+        self.t, self.arm_steps = 0, 0
         return {"head_depth": None}
 
     def step(self, action):
-        assert action["action"] == "base_velocity" and not np.any(action["action_args"]["base_vel"])
+        args = action["action_args"]
+        if action["action"] == "base_velocity":
+            assert not np.any(args["base_vel"])
+        else:  # ArmRelPosAction: joint targets move by clip(a) * delta_pos_limit; grip >= 0 keeps the grasp
+            assert action["action"] == "arm_action" and args["grip_action"][0] >= 0 and len(args["arm_action"]) == 7
+            joints = self.sim.articulated_agent.sim_obj.joint_positions
+            joints[2:] = list(np.array(joints[2:]) + np.clip(args["arm_action"], -1, 1) * 0.0125)
+            self.arm_steps += 1
         self.t += 1
 
     def get_metrics(self):
-        ok = self.sim.grasp_mgr.snap_idx == 42
-        return {"pick_success": ok, "pick_reward": 10.0 if ok else -0.005, "ee_to_rest_distance": 0.0}
+        ee_to_rest = float(np.linalg.norm(REST - self.sim.articulated_agent.ee_transform().translation))
+        ok = self.sim.grasp_mgr.snap_idx == 42 and ee_to_rest < 0.15  # habitat's pick_success
+        return {"pick_success": ok, "pick_reward": 10.0 if ok else -0.005, "ee_to_rest_distance": ee_to_rest,
+                "force_terminate": False, "articulated_agent_force": {"accum": 0.0, "instant": 0.0},
+                "robot_collisions": {"total_collisions": 0}, "did_violate_hold_constraint": False}
 
     @property
     def episode_over(self):
@@ -91,6 +122,9 @@ def load_script():
 
 
 hn = load_script()
+GOOD_TEACHER = {hn.FAR: {"probs": {"navigate to <object>, pick up <object>": 1.0}},
+                hn.NEAR: {"probs": {"pick up <object>": 1.0}},
+                hn.HOLD: {"probs": {"pick up <object>": 1.0}}}
 
 
 def run(env, mode, cache=None):
@@ -98,27 +132,34 @@ def run(env, mode, cache=None):
     return hn.run_episode(env, mode, hn.Options(env, reach=1.2, step=0.25), cache, np.random.default_rng(0))
 
 
-def test_scripted_navigates_then_picks():
+def test_scripted_navigates_grasps_once_then_brings_the_arm_to_rest():
     env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[5.0, 0.8, 0.0])  # 5 m away
     success, steps, ret = run(env, "scripted")
-    # (5.0 - 1.2) / 0.25 = 15.2 -> 16 moves to get within reach, then 1 pick step
-    assert success and steps == 17 and ret > 0
+    # (5.0 - 1.2) / 0.25 = 15.2 -> 16 moves to get within reach, 1 grasp step, then arm steps until rest
+    assert success and env.sim.grasp_mgr.snaps == 1 and ret > 0
+    assert steps == 17 + env.arm_steps and 0 < env.arm_steps <= 60
+    assert env.get_metrics()["ee_to_rest_distance"] < 0.15
     assert abs(env.sim.articulated_agent.base_pos[1] - 0.5) < 1e-9  # base height unchanged
 
 
 def test_teacher_mode_uses_cached_plans():
     env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[3.0, 0.8, 0.0])
-    cache = {hn.FAR: {"probs": {"navigate to <object>, pick up <object>": 1.0}},
-             hn.NEAR: {"probs": {"pick up <object>": 1.0}}}
-    success, steps, _ = run(env, "teacher", cache)
-    assert success and steps == 9  # ceil(1.8 / 0.25) = 8 moves + 1 pick
+    success, steps, _ = run(env, "teacher", GOOD_TEACHER)
+    assert success and steps == 9 + env.arm_steps  # ceil(1.8 / 0.25) = 8 moves + 1 grasp, then the arm
 
 
 def test_wrong_teacher_gets_stuck_and_times_out():
     env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[4.0, 0.8, 0.0], max_steps=40)
     cache = {hn.FAR: {"probs": {"pick up <object>": 1.0}}, hn.NEAR: {"probs": {"pick up <object>": 1.0}}}
     success, steps, _ = run(env, "teacher", cache)
-    assert not success and steps == 40  # picking from far away never succeeds
+    assert not success and steps == 40 and env.sim.grasp_mgr.snaps == 0  # picking from far never grasps
+
+
+def test_teacher_that_stops_after_grasping_never_succeeds():
+    env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[3.0, 0.8, 0.0], max_steps=60)
+    cache = dict(GOOD_TEACHER, **{hn.HOLD: {"probs": {"do nothing": 1.0}}})  # what Qwen3-8B answers
+    success, steps, _ = run(env, "teacher", cache)
+    assert not success and steps == 60 and env.sim.grasp_mgr.is_grasped and env.arm_steps == 0
 
 
 def test_unparsable_plan_is_a_noop():
@@ -126,8 +167,40 @@ def test_unparsable_plan_is_a_noop():
     env.reset()
     opts = hn.Options(env, reach=1.2, step=0.25)
     before = env.sim.articulated_agent.base_pos.copy()
-    hn.execute(hn.plan_to_options("dance around", opts))
+    assert hn.execute(hn.plan_to_options("dance around", opts)) is None
     assert np.allclose(before, env.sim.articulated_agent.base_pos) and not env.sim.grasp_mgr.is_grasped
+
+
+def test_description_reflects_the_holding_state():
+    env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[1.0, 0.8, 0.0])
+    env.reset()
+    assert hn.describe(env, 1.2) == hn.NEAR
+    env.sim.grasp_mgr.snap_to_obj(42)
+    assert hn.describe(env, 1.2) == hn.HOLD
+    env.sim.articulated_agent.base_pos[0] = -3.0
+    assert hn.describe(env, 1.2) == hn.FAR_HOLD
+
+
+def test_jacobian_matches_kinematics_and_restores_the_joints():
+    env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[1.0, 0.8, 0.0])
+    env.reset()
+    agent = env.sim.articulated_agent
+    agent.sim_obj.joint_positions[2:] = [0.1] * 7
+    before = list(agent.sim_obj.joint_positions)
+    ee, jac = hn.ee_jacobian(agent)
+    assert agent.sim_obj.joint_positions == before and np.allclose(jac, ARM, atol=1e-6)
+    assert np.allclose(ee, EE0 + ARM @ np.full(7, 0.1))
+    agent.ee_transform = lambda: types.SimpleNamespace(translation=EE0)  # links not updated by the nudges
+    with pytest.raises(RuntimeError):
+        hn.ee_jacobian(agent)
+
+
+def test_episode_end_logs_why_it_ended(capsys):
+    env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[4.0, 0.8, 0.0], max_steps=5)
+    run(env, "scripted")
+    end = [line for line in capsys.readouterr().out.splitlines() if "end t=" in line]
+    assert len(end) == 1 and "force_terminate=False" in end[0] and "did_violate_hold_constraint=False" in end[0]
+    assert "articulated_agent_force=" in end[0] and "robot_collisions=" in end[0]
 
 
 def test_evaluation_set_is_fixed_and_grouped_by_scene():
@@ -177,4 +250,5 @@ def test_check_mode_fails_the_job_when_the_object_is_unreachable(monkeypatch, tm
 def test_teacher_mode_with_the_real_qwen3_8b_cache(monkeypatch, tmp_path):
     run_main(monkeypatch, tmp_path, "teacher")
     summary = json.loads((tmp_path / "results" / "habitat" / "navpick_teacher_summary.json").read_text())
-    assert summary["episodes"] == 4 and summary["success_rate"] == 1.0 and summary["mean_steps"] == 9.0
+    # Qwen3-8B grasps, then answers "do nothing" once it holds the object, so the arm never returns to rest
+    assert summary["episodes"] == 4 and summary["success_rate"] == 0.0 and summary["mean_steps"] == 300

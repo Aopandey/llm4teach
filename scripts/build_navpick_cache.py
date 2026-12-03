@@ -11,8 +11,8 @@ import torch
 from llm4teach.teacher import LLMTeacher
 from llm4teach.teacher.llm import HFChatLLM
 
-DESCRIPTIONS = ["Agent is far from <object>, holds <nothing>.",  # must match scripts/habitat_navpick.py
-                "Agent is next to <object>, holds <nothing>."]
+DESCRIPTIONS = [f"Agent is {where} <object>, holds {holds}."  # must match describe() in habitat_navpick.py
+                for where in ("far from", "next to") for holds in ("<nothing>", "<object>")]
 
 torch.manual_seed(0)
 cache = Path(__file__).resolve().parents[1] / "results" / "teacher_cache" / "Qwen3-8B" / "NavPick_sample.json"

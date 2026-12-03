@@ -21,13 +21,16 @@ Task: habitat-lab's RearrangePick (Fetch robot, ReplicaCAD apartment, YCB object
 spawns up to --spawn-dist metres from the object, so it has to navigate first (paper: "Nav & Pick").
 Success = habitat-lab's own pick_success measure (target object held, arm at rest).
 
-Options (scripted stand-ins for the paper's pre-trained ResNet skills, see PLAN.md section 13):
+Options (scripted stand-ins for the paper's pre-trained ResNet skills, see PLAN.md section 13), used
+unchanged by the scripted and teacher modes:
   navigate  - follow the navmesh shortest path to the object, --step metres per env step, kinematically
               (the same path planning as habitat-lab's OracleNavAction). Done when within --reach.
-  pick      - "magic grasp": if within --reach, snap the object to the gripper (grasp_mgr.snap_to_obj,
-              what habitat-lab's MagicGraspAction does); otherwise it does nothing (like MiniGrid's
-              primitive pickup when not adjacent).
-Teacher: the description c(s) is "Agent is far from <object>, holds <nothing>." or "... next to ...";
+  pick      - multi-step. Grasp once: if within --reach, snap the object to the gripper (grasp_mgr.
+              snap_to_obj, what habitat-lab's MagicGraspAction does); out of reach it does nothing (like
+              MiniGrid's pickup when not adjacent). Then, holding it, drive the arm with the task's own arm
+              controller (arm_action, joint deltas <= delta_pos_limit per step, grip kept on) until the end
+              effector is at the task's desired_resting_position, which pick_success requires.
+Teacher: the description c(s) is "Agent is {far from|next to} <object>, holds {<nothing>|<object>}.";
 the Qwen3-8B answers were pre-computed (results/teacher_cache/Qwen3-8B/NavPick_sample.json), so no LLM
 is needed here.
 """
@@ -49,6 +52,12 @@ REPO = Path(__file__).resolve().parents[1]
 CACHE = REPO / "results" / "teacher_cache" / "Qwen3-8B" / "NavPick_sample.json"
 FAR = "Agent is far from <object>, holds <nothing>."
 NEAR = "Agent is next to <object>, holds <nothing>."
+HOLD = "Agent is next to <object>, holds <object>."
+FAR_HOLD = "Agent is far from <object>, holds <object>."  # not expected (the object is in the hand), cached anyway
+ARM_STEP = 0.0125  # rad: habitat.task.actions.arm_action.delta_pos_limit (default, not overridden for pick)
+REST_TOL = 0.05  # m: the pick option stops moving the arm this close to rest (pick_success needs < 0.15)
+END_KEYS = ("pick_success", "force_terminate", "articulated_agent_force", "robot_collisions",
+            "did_violate_hold_constraint")
 
 
 def make_env(spawn_dist, max_steps):
@@ -79,8 +88,46 @@ def scene_name(episode):
     return Path(episode.scene_id).name.split(".")[0]
 
 
-def noop(env):
-    return env.step({"action": "base_velocity", "action_args": {"base_vel": np.zeros(2, dtype=np.float32)}})
+def noop_action():
+    return {"action": "base_velocity", "action_args": {"base_vel": np.zeros(2, dtype=np.float32)}}
+
+
+def arm_action(delta):
+    """delta in [-1, 1] per joint (x delta_pos_limit rad); grip_action >= 0 keeps the grasp."""
+    return {"action": "arm_action", "action_args": {"arm_action": np.asarray(delta, dtype=np.float32),
+                                                    "grip_action": np.ones(1, dtype=np.float32)}}
+
+
+def describe(env, reach):
+    _, obj = target(env)
+    where = "next to" if dist2d(env.sim.articulated_agent.base_pos, obj) < reach else "far from"
+    holds = "<object>" if env.sim.grasp_mgr.is_grasped else "<nothing>"
+    return f"Agent is {where} <object>, holds {holds}."
+
+
+def ee_in_base(agent):
+    """End-effector position in the robot base frame, as the task's ee_to_rest_distance measures it."""
+    return np.array(agent.base_transformation.inverted().transform_point(agent.ee_transform().translation))
+
+
+def ee_jacobian(agent, eps=1e-3):
+    """d(EE in base frame)/d(arm joints) from the simulator's own kinematics: nudge one arm joint at a time
+    and read the EE back. Setting sim_obj.joint_positions runs Bullet forward kinematics at once and leaves
+    motors and velocities alone; the original positions are restored before any physics step."""
+    so = agent.sim_obj
+    q0 = list(so.joint_positions)
+    p0 = ee_in_base(agent)
+    cols = []
+    for j in agent.params.arm_joints:
+        q = list(q0)
+        q[agent.joint_pos_indices[j]] += eps
+        so.joint_positions = q
+        cols.append((ee_in_base(agent) - p0) / eps)
+    so.joint_positions = q0
+    jac = np.stack(cols, axis=1)
+    if np.abs(jac).max() < 1e-6:
+        raise RuntimeError("end effector did not move when nudging arm joints: link poses not updated")
+    return p0, jac
 
 
 def target(env):
@@ -102,33 +149,43 @@ class Options:
     def __init__(self, env, reach, step):
         self.env, self.reach, self.step = env, reach, step
 
+    # Each option returns (action, terminated): the env action to take this step, or None if it did not act.
+
     def navigate(self):
-        """Returns (acted, terminated)."""
         sim, agent = self.env.sim, self.env.sim.articulated_agent
         _, obj = target(self.env)
         base = np.array(agent.base_pos)
         if dist2d(base, obj) < self.reach:
-            return False, True
+            return None, True
         path = habitat_sim.ShortestPath()
         path.requested_start = agent.base_pos
         # safe_snap_point: closest point on the largest indoor island (a plain snap could land on a tabletop)
         path.requested_end = mn.Vector3(*sim.safe_snap_point(obj))
         if not sim.pathfinder.find_path(path) or len(path.points) < 2:
-            return False, True  # nowhere closer to go: hand over to the next option
+            return None, True  # nowhere closer to go: hand over to the next option
         nxt = np.array(path.points[1])
         gap = dist2d(nxt, base)
         new = base.copy()
         new[[0, 2]] += (nxt - base)[[0, 2]] * min(1.0, self.step / max(gap, 1e-6))
         agent.base_pos = mn.Vector3(*new)
         face(agent, nxt)
-        return True, False
+        return noop_action(), False
 
     def pick(self):
-        obj_id, obj = target(self.env)
-        if dist2d(self.env.sim.articulated_agent.base_pos, obj) >= self.reach:
-            return False, False  # out of reach: stuck, like MiniGrid's pickup when not adjacent
-        self.env.sim.grasp_mgr.snap_to_obj(obj_id)
-        return True, True
+        sim, agent = self.env.sim, self.env.sim.articulated_agent
+        if not sim.grasp_mgr.is_grasped:  # phase 1: grasp once
+            obj_id, obj = target(self.env)
+            if dist2d(agent.base_pos, obj) >= self.reach:
+                return None, False  # out of reach: stuck, like MiniGrid's pickup when not adjacent
+            sim.grasp_mgr.snap_to_obj(obj_id)
+            return noop_action(), False
+        # phase 2: holding it, bring the end effector to the resting position with the arm controller
+        ee, jac = ee_jacobian(agent)
+        err = np.asarray(self.env.task.desired_resting) - ee
+        if np.linalg.norm(err) < REST_TOL:
+            return None, True
+        dq = jac.T @ np.linalg.solve(jac @ jac.T + 1e-2 * np.eye(3), err)  # damped least squares
+        return arm_action(dq / max(ARM_STEP, np.abs(dq).max())), False  # largest joint moves <= ARM_STEP
 
 
 def plan_to_options(plan, opts):
@@ -140,40 +197,44 @@ def plan_to_options(plan, opts):
         elif "pick" in step:
             out.append(opts.pick)
         else:
-            out.append(lambda: (False, False))  # unparsable step: no-op, stops the plan
+            out.append(lambda: (None, False))  # unparsable step: no-op, stops the plan
     return out
 
 
 def execute(plan_options):
-    """Same composition rule as MiniGrid's execute_plan: first option that acts wins."""
+    """Same composition rule as MiniGrid's execute_plan: the first option that acts wins. Returns its action,
+    or None if no option acted (the step is then a no-op)."""
     for option in plan_options:
-        acted, terminated = option()
-        if acted or not terminated:
-            return
-    # every option terminated without acting: nothing to do this step
+        action, terminated = option()
+        if action is not None or not terminated:
+            return action
+    return None
 
 
 def run_episode(env, mode, opts, cache, rng, verbose=False):
-    """Runs the already-reset episode to the end."""
-    ret, t = 0.0, 0
+    """Runs the already-reset episode to the end. The description is read before the step, the trace after."""
+    ret, t, prev = 0.0, 0, None
     while not env.episode_over:
-        _, obj = target(env)
-        text = NEAR if dist2d(env.sim.articulated_agent.base_pos, obj) < opts.reach else FAR
+        text = describe(env, opts.reach)
         if mode == "scripted":
             plan = "navigate to <object>, pick up <object>"
         else:
             plans, probs = zip(*cache[text]["probs"].items())
             plan = plans[rng.choice(len(plans), p=np.array(probs) / sum(probs))]
-        execute(plan_to_options(plan, opts))
-        noop(env)
+        env.step(execute(plan_to_options(plan, opts)) or noop_action())
         metrics = env.get_metrics()
         ret += float(metrics.get("pick_reward", 0.0))
         t += 1
-        if verbose and (t <= 3 or t % 25 == 0 or env.episode_over):
-            print(f"  t={t:3d} {text!r:48s} plan={plan!r:45s} dist={dist2d(env.sim.articulated_agent.base_pos, obj):.2f}"
-                  f" holding={env.sim.grasp_mgr.is_grasped} ee_to_rest={metrics.get('ee_to_rest_distance')}"
+        if verbose and (t <= 3 or t % 10 == 0 or text != prev or env.episode_over):
+            _, obj = target(env)
+            print(f"  t={t:3d} {text!r:46s} plan={plan!r:42s} dist={dist2d(env.sim.articulated_agent.base_pos, obj):.2f}"
+                  f" now holding={env.sim.grasp_mgr.is_grasped} ee_to_rest={metrics.get('ee_to_rest_distance', -1):.3f}"
                   f" pick_success={metrics.get('pick_success')}", flush=True)
-    return bool(env.get_metrics().get("pick_success", False)), t, ret
+        prev = text
+    metrics = env.get_metrics()
+    print(f"  end t={t}: " + " ".join(f"{k}={metrics.get(k)}" for k in END_KEYS)
+          + f" holding={env.sim.grasp_mgr.is_grasped}", flush=True)
+    return bool(metrics.get("pick_success", False)), t, ret
 
 
 def navmesh_check(env, reach):
@@ -225,7 +286,7 @@ def main():
     rng = np.random.default_rng(args.seed)
     cache = json.loads(CACHE.read_text()) if args.mode == "teacher" else None
     if cache is not None:
-        for text in (FAR, NEAR):
+        for text in (FAR, NEAR, HOLD, FAR_HOLD):  # KeyError here = cache missing a description
             print(f"teacher plans for {text!r}: {cache[text]['probs']}")
     episodes = select_episodes(env, args.episodes, args.seed)
     print(f"evaluation set: {len(episodes)} of {len(env.episodes)} dataset episodes,"

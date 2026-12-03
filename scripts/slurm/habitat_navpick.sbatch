@@ -2,7 +2,8 @@
 # Habitat Tier 1 (after habitat_install.sbatch passed): Nav&Pick navmesh check + scripted smoke test, then
 # scripted options and the Qwen3-8B teacher acting alone (answers pre-computed in
 # results/teacher_cache/Qwen3-8B/NavPick_sample.json). No RL training here.
-# Submit from the repo root:  mkdir -p logs && sbatch scripts/slurm/habitat_navpick.sbatch
+# Submit from the repo root:  mkdir -p logs && sbatch scripts/slurm/habitat_navpick.sbatch        (check only)
+#                             sbatch scripts/slurm/habitat_navpick.sbatch eval   (check, then the 50-episode eval)
 # Results: results/habitat/navpick_check_episodes.csv, navpick_{scripted,teacher}_{summary.json,episodes.csv}
 #SBATCH --job-name=habitat-navpick
 #SBATCH --account=r.venkatesaramani
@@ -23,6 +24,10 @@ cd /projects/privAI/pandey.av/habitat-lab  # habitat-lab configs load data/... r
 # navmesh is there in every evaluation scene and the scripted navigate+pick smoke test succeeds.
 echo "== check: navmesh on the evaluation episodes + scripted smoke test on fixed episodes"
 python "$REPO/scripts/habitat_navpick.py" --mode check --episodes 50
+if [ "$1" != "eval" ]; then
+  echo "check only; to run the evaluation: sbatch scripts/slurm/habitat_navpick.sbatch eval"
+  exit 0
+fi
 echo "== scripted options (upper bound, no LLM)"
 python "$REPO/scripts/habitat_navpick.py" --mode scripted --episodes 50
 echo "== Qwen3-8B teacher acting alone"
