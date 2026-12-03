@@ -70,9 +70,10 @@ class FakeEnv:
     """snap_gap: how far (x) the closest navigable floor point is from the object; > reach = unreachable."""
 
     def __init__(self, start, obj, max_steps=300, snap_gap=0.0, scenes=("sc_b", "sc_a", "sc_b", "sc_a", "sc_c"),
-                 ends_on_success=True):
+                 ends_on_success=True, explode_scene=None):
         self.start, self.obj, self.max_steps, self.snap_gap = start, obj, max_steps, snap_gap
         self.ends_on_success = ends_on_success  # real habitat.Env: False (only its RL wrapper ends on success)
+        self.explode_scene, self.reset_log = explode_scene, []  # explode_scene: force_terminate at step 2
         self.episodes = [types.SimpleNamespace(scene_id=f"data/replica_cad/configs/scenes/{s}.scene_instance.json",
                                                episode_id=str(i)) for i, s in enumerate(scenes)]
         self.current_episode, self.seeds = None, []
@@ -95,6 +96,9 @@ class FakeEnv:
             get_articulated_object_manager=lambda: types.SimpleNamespace(get_object_by_id=lambda i: None))
         self.task = types.SimpleNamespace(abs_targ_idx=1, desired_resting=REST)
         self.t, self.arm_steps = 0, 0
+        self.reset_log.append(self.current_episode.episode_id if self.current_episode else None)
+        self.exploding = bool(self.explode_scene and self.current_episode
+                              and self.explode_scene in self.current_episode.scene_id)
         return {"head_depth": None}
 
     def step(self, action):
@@ -111,13 +115,16 @@ class FakeEnv:
     def get_metrics(self):
         ee_to_rest = float(np.linalg.norm(REST - self.sim.articulated_agent.ee_transform().translation))
         ok = self.sim.grasp_mgr.snap_idx == 42 and ee_to_rest < 0.15  # habitat's pick_success
+        spike = self.exploding and self.t >= 2
         return {"pick_success": ok, "pick_reward": 10.0 if ok else -0.005, "ee_to_rest_distance": ee_to_rest,
-                "force_terminate": False, "articulated_agent_force": {"accum": 0.0, "instant": 0.0},
+                "force_terminate": spike, "articulated_agent_force": {"accum": 0.0, "instant": 2.45e9 if spike else 0.0},
                 "robot_collisions": {"total_collisions": 0}, "did_violate_hold_constraint": False}
 
     @property
     def episode_over(self):
-        return (self.ends_on_success and self.get_metrics()["pick_success"]) or self.t >= self.max_steps
+        metrics = self.get_metrics()
+        return ((self.ends_on_success and metrics["pick_success"]) or metrics["force_terminate"]
+                or self.t >= self.max_steps)
 
 
 def load_script():
@@ -298,9 +305,40 @@ def test_diagnose_replays_one_episode_four_ways(monkeypatch, tmp_path, capsys):
     run_main(monkeypatch, tmp_path, "diagnose", "--episode-id", episode_id, "--diag-steps", "3")
     out = capsys.readouterr().out
     assert f"episode {episode_id} (sc_b), evaluation index 2, reset seed 2" in out and "DIAGNOSE DONE" in out
+    assert out.count("SAME start as the evaluation") == 4  # no check run on disk: compared with variant 1
     blocks = out.split("== ")[1:]
     assert len(blocks) == 4 and all(block.count("  t=") == 3 for block in blocks)
     assert "ROBOT[link3] | stage  N=12.5 distance=-0.010" in out and "002_master_chef_can | stage  N=3" in out
     assert "moved 0.250 m" in blocks[0] and "turned +0.0" in blocks[1] and "moved 0.083 m" in blocks[2]
     assert "moved 0.000 m" in blocks[3] and "moved 0.250" not in blocks[3]
     assert "force instant=0 accum=0 force_terminate=False" in out
+
+
+def test_diagnose_resets_the_preceding_evaluation_episode_first(monkeypatch, tmp_path, capsys):
+    """The spawn depends on whether the reset reloads the scene, so each variant repeats the evaluation order."""
+    envs = []
+    monkeypatch.setattr(hn, "REPO", tmp_path)
+    monkeypatch.setattr(hn, "make_env", lambda spawn, max_steps: envs.append(
+        FakeEnv(start=[0.0, 0.5, 0.0], obj=[3.0, 0.8, 0.0])) or envs[-1])
+    evaluation = hn.select_episodes(FakeEnv(start=[0, 0, 0], obj=[1, 0, 0]), 4, seed=0)
+    target_id, before_id = evaluation[2].episode_id, evaluation[1].episode_id
+    (tmp_path / "results" / "habitat").mkdir(parents=True)  # a check run whose start differs from the replay's
+    (tmp_path / "results" / "habitat" / "navpick_check_episodes.csv").write_text(
+        f"episode,episode_id,start_dist_m\n2,{target_id},9.99\n")
+    monkeypatch.setattr(sys, "argv", ["habitat_navpick.py", "--mode", "diagnose", "--episodes", "4",
+                                      "--episode-id", target_id, "--diag-steps", "1"])
+    hn.main()
+    assert envs[0].reset_log == [before_id, target_id] * 4
+    out = capsys.readouterr().out
+    assert out.count("DIFFERENT start as the evaluation, 9.99 m") == 4
+
+
+def test_screen_finds_episodes_ended_by_force_with_the_robot_still(monkeypatch, tmp_path, capsys):
+    run_main(monkeypatch, tmp_path, "screen", explode_scene="sc_b")
+    with (tmp_path / "results" / "habitat" / "navpick_screen_episodes.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    bad = [r for r in rows if r["force_terminate"] == "True"]
+    assert len(rows) == 4 and bad and all(r["scene"] == "sc_b" and r["noop_steps"] == "2" for r in bad)
+    assert all(r["noop_steps"] == "300" for r in rows if r["scene"] != "sc_b")
+    out = capsys.readouterr().out
+    assert f"SCREEN: {len(bad)}/4 evaluation episodes end by force_terminate with the robot standing still" in out

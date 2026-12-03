@@ -261,3 +261,11 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
   - The force limit isn't a robot-only measure. With `count_obj_collisions` on (the default), `RobotForce` takes the largest normal force over *every* contact in the scene. So the spike says what stopped the episode, but not that the robot caused it.
   - **Next:** `--mode diagnose` replays 35555 from its exact reset four ways (as in the smoke test, no turning, 0.083 m steps, standing still). Each step it logs the base movement and rotation, the forces, and the 3 largest contacts with both bodies named. The force limit and `pick_success` are unchanged.
 - **The 4 successes ran to t=300:** `habitat.Env` doesn't apply `end_on_success` (only habitat's RL wrapper does). The loop now stops at the first `pick_success`, so step counts and returns are real. The criterion is unchanged.
+
+**Replay job 12371746 (Dec 3): the spike isn't caused by the robot.**
+- All four variants, **including standing still**, end at step 2 with an instant force of about 2.45e9. The contact is between `frl_apartment_indoor_plant_02` and the `drawer_topL` link of `chestOfDrawers_01`. The two already overlap by 2.5 cm at reset. The robot is in none of the large contacts, and `robot_collisions` stays at 0.
+- **Spawn caveat:** only the first variant started from the evaluation's spawn (5.22 m). The others started at 2.87 m, because their resets didn't reload the scene. The spawn depends on whether a reset reloads the scene; every mode resets in the same order, so the evaluation stays consistent.
+- **Next job** (`diagnose 35555`):
+  - The replay now resets the preceding evaluation episode before each variant, and checks the start against the check run's 5.22 m. This verifies the stationary failure from the original spawn.
+  - Then a stand-still screen of all 50 episodes lists every episode that the force limit ends with the robot never moving.
+- **Accounting:** to be decided before the eval. See the proposal in the chat.

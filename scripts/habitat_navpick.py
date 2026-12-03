@@ -20,6 +20,9 @@ dataset, each reset with its own fixed seed, so target object and robot spawn ar
              the smoke test, without turning, with base_velocity-sized steps, standing still) and print,
              each step, the base movement and rotation, the force measures, and the largest contacts with
              the bodies involved. The force limit counts every contact in the scene, not only the robot's.
+  screen   - every evaluation episode, reset as in the evaluation, with the robot standing still (no-op)
+             until it ends: which episodes the force limit ends without any robot motion, at which step,
+             and the largest contact at the end.
 
 Task: habitat-lab's RearrangePick (Fetch robot, ReplicaCAD apartment, YCB object on a table), but the robot
 spawns up to --spawn-dist metres from the object, so it has to navigate first (paper: "Nav & Pick").
@@ -86,7 +89,9 @@ def select_episodes(env, n, seed):
 
 
 def reset_fixed(env, episode, seed):
-    """Same episode + same seed -> same target and spawn (the task samples both from np.random / the navmesh RNG)."""
+    """Same episode + same seed -> same target and spawn, provided the reset also reloads the scene (or not) the
+    same way: replay 12371746 got a different spawn when the scene was already loaded. Every mode resets the
+    evaluation episodes in the same order, so scripted, teacher and screen runs see identical starts."""
     env.current_episode = episode
     env.seed(seed)
     env.reset()
@@ -325,19 +330,34 @@ def force_line(metrics):
 
 
 def diagnose(env, episodes, args):
-    """Replay one fixed evaluation episode from its exact reset, several ways, logging each step."""
+    """Replay one fixed evaluation episode from its exact reset, several ways, logging each step. Before each
+    variant the episode that precedes it in the evaluation order is reset first, so the scene is reloaded (or
+    not) exactly as in the evaluation; the start is compared with the check run's."""
     index = [str(ep.episode_id) for ep in episodes].index(args.episode_id)  # ValueError: not in the eval set
     ep, seed = episodes[index], args.seed * 100_000 + index
+    if index > 0:
+        before, before_seed = episodes[index - 1], seed - 1
+    else:  # first in the evaluation: the scene was freshly loaded, so load another scene first
+        before, before_seed = next(e for e in env.episodes if e.scene_id != ep.scene_id), seed
+    check_csv = REPO / "results" / "habitat" / "navpick_check_episodes.csv"
+    ref = None
+    if check_csv.exists():
+        with check_csv.open() as f:
+            ref = next((float(r["start_dist_m"]) for r in csv.DictReader(f) if r["episode_id"] == str(ep.episode_id)), None)
     variants = [("as in the smoke test: 0.25 m per step, turn to the waypoint", Options(env, args.reach, 0.25)),
                 ("no turning: 0.25 m per step, keep the spawn heading", Options(env, args.reach, 0.25, turn=False)),
                 ("small steps: 0.083 m per step (base_velocity's maximum), turn", Options(env, args.reach, 10 / 120)),
                 ("standing still: no-op only", None)]
     print(f"episode {ep.episode_id} ({scene_name(ep)}), evaluation index {index}, reset seed {seed}")
     for name, opts in variants:
+        reset_fixed(env, before, before_seed)
         reset_fixed(env, ep, seed)
         agent, (_, obj) = env.sim.articulated_agent, target(env)
+        start = round(dist2d(agent.base_pos, obj), 2)
+        ref = start if ref is None else ref  # no check run on disk: compare the variants with the first one
         print(f"== {name}\n  reset: base {np.round(np.array(agent.base_pos), 3)} yaw {math.degrees(agent.base_rot):.1f} deg,"
-              f" object {np.round(obj, 3)}, 2D distance {dist2d(agent.base_pos, obj):.2f} m;"
+              f" object {np.round(obj, 3)}, 2D distance {start:.2f} m"
+              f" ({'SAME' if abs(start - ref) < 0.011 else 'DIFFERENT'} start as the evaluation, {ref:.2f} m);"
               f" {force_line(env.get_metrics())}")
         for line in top_contacts(env.sim):
             print(f"    contact {line}")
@@ -361,7 +381,7 @@ def diagnose(env, episodes, args):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["check", "scripted", "teacher", "diagnose"], required=True)
+    p.add_argument("--mode", choices=["check", "scripted", "teacher", "diagnose", "screen"], required=True)
     p.add_argument("--episode-id", default="35555", help="diagnose: the evaluation episode to replay")
     p.add_argument("--diag-steps", type=int, default=6, help="diagnose: steps per variant")
     p.add_argument("--episodes", type=int, default=50, help="size of the fixed evaluation set")
@@ -401,6 +421,15 @@ def main():
                 print(f"smoke test, episode {i} ({row['scene']}):")
                 success, steps, _ = run_episode(env, "scripted", opts, None, rng, verbose=True)
                 row.update(smoke_success=int(success), smoke_steps=steps)
+        elif args.mode == "screen":  # robot never moves: does the episode end anyway?
+            t = 0
+            while not env.episode_over:
+                env.step(noop_action())
+                t += 1
+            metrics = env.get_metrics()
+            row.update(noop_steps=t, force_terminate=bool(metrics.get("force_terminate")),
+                       instant_force=(metrics.get("articulated_agent_force") or {}).get("instant"),
+                       top_contact=(top_contacts(env.sim, 1) or [""])[0])
         else:
             success, steps, ret = run_episode(env, args.mode, opts, cache, rng, verbose=(i == 0))
             row.update({"success": int(success), "steps": steps, "return": round(ret, 3)})
@@ -413,6 +442,12 @@ def main():
         writer = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
         writer.writeheader()
         writer.writerows(rows)
+    if args.mode == "screen":
+        bad = [r for r in rows if r["force_terminate"]]
+        print(f"SCREEN: {len(bad)}/{len(rows)} evaluation episodes end by force_terminate with the robot standing still")
+        for r in bad:
+            print(f"  {r['episode_id']} ({r['scene']}) at step {r['noop_steps']}: {r['top_contact']}")
+        return
     if args.mode == "check":
         passed = check_passed(rows, args.reach)
         print("CHECK PASSED" if passed else "CHECK FAILED: stopping before the evaluation", flush=True)

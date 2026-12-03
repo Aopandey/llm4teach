@@ -4,7 +4,8 @@
 # results/teacher_cache/Qwen3-8B/NavPick_sample.json). No RL training here.
 # Submit from the repo root:  mkdir -p logs && sbatch scripts/slurm/habitat_navpick.sbatch        (check only)
 #                             sbatch scripts/slurm/habitat_navpick.sbatch eval   (check, then the 50-episode eval)
-#                             sbatch scripts/slurm/habitat_navpick.sbatch diagnose 35555   (replay one episode only)
+#                             sbatch scripts/slurm/habitat_navpick.sbatch diagnose 35555
+#                                 (replay one episode, then the stand-still screen of all 50; no check or eval)
 # Results: results/habitat/navpick_check_episodes.csv, navpick_{scripted,teacher}_{summary.json,episodes.csv}
 #SBATCH --job-name=habitat-navpick
 #SBATCH --account=r.venkatesaramani
@@ -24,6 +25,8 @@ cd /projects/privAI/pandey.av/habitat-lab  # habitat-lab configs load data/... r
 if [ "$1" = "diagnose" ]; then
   echo "== diagnose: replay evaluation episode ${2:-35555} (base movement, rotation, forces, contacts)"
   python "$REPO/scripts/habitat_navpick.py" --mode diagnose --episodes 50 --episode-id "${2:-35555}"
+  echo "== screen: every evaluation episode with the robot standing still"
+  python "$REPO/scripts/habitat_navpick.py" --mode screen --episodes 50
   exit 0
 fi
 
