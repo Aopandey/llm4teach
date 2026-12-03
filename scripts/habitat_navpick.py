@@ -30,6 +30,8 @@ unchanged by the scripted and teacher modes:
               MiniGrid's pickup when not adjacent). Then, holding it, drive the arm with the task's own arm
               controller (arm_action, joint deltas <= delta_pos_limit per step, grip kept on) until the end
               effector is at the task's desired_resting_position, which pick_success requires.
+              Once pick has grasped it keeps control until it finishes (call-and-return): no new plan
+              is requested meanwhile, in either mode. navigate is re-planned every step, as in MiniGrid.
 Teacher: the description c(s) is "Agent is {far from|next to} <object>, holds {<nothing>|<object>}.";
 the Qwen3-8B answers were pre-computed (results/teacher_cache/Qwen3-8B/NavPick_sample.json), so no LLM
 is needed here.
@@ -202,26 +204,38 @@ def plan_to_options(plan, opts):
 
 
 def execute(plan_options):
-    """Same composition rule as MiniGrid's execute_plan: the first option that acts wins. Returns its action,
-    or None if no option acted (the step is then a no-op)."""
+    """Same composition rule as MiniGrid's execute_plan: the first option that acts wins. Returns (its action,
+    that option), or (None, None) if no option acted (the step is then a no-op)."""
     for option in plan_options:
         action, terminated = option()
-        if action is not None or not terminated:
-            return action
-    return None
+        if action is not None:
+            return action, option
+        if not terminated:
+            break
+    return None, None
 
 
 def run_episode(env, mode, opts, cache, rng, verbose=False):
-    """Runs the already-reset episode to the end. The description is read before the step, the trace after."""
-    ret, t, prev = 0.0, 0, None
+    """Runs the already-reset episode to the end. The description is read before the step, the trace after.
+    A pick that has started acting keeps control until it stops acting (arm at rest, or it cannot go on);
+    only then is a new plan chosen (call-and-return), so the teacher cannot interrupt it halfway."""
+    ret, t, prev, running = 0.0, 0, None, None
     while not env.episode_over:
         text = describe(env, opts.reach)
-        if mode == "scripted":
-            plan = "navigate to <object>, pick up <object>"
-        else:
-            plans, probs = zip(*cache[text]["probs"].items())
-            plan = plans[rng.choice(len(plans), p=np.array(probs) / sum(probs))]
-        env.step(execute(plan_to_options(plan, opts)) or noop_action())
+        action, plan = None, "(pick running, no new plan)"
+        if running is not None:
+            action, _ = running()
+            if action is None:
+                running = None  # pick finished: back to choosing plans
+        if action is None:
+            if mode == "scripted":
+                plan = "navigate to <object>, pick up <object>"
+            else:
+                plans, probs = zip(*cache[text]["probs"].items())
+                plan = plans[rng.choice(len(plans), p=np.array(probs) / sum(probs))]
+            action, chosen = execute(plan_to_options(plan, opts))
+            running = chosen if chosen == opts.pick else None  # bound methods: == not `is`
+        env.step(action or noop_action())
         metrics = env.get_metrics()
         ret += float(metrics.get("pick_reward", 0.0))
         t += 1

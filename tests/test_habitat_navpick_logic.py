@@ -155,11 +155,33 @@ def test_wrong_teacher_gets_stuck_and_times_out():
     assert not success and steps == 40 and env.sim.grasp_mgr.snaps == 0  # picking from far never grasps
 
 
-def test_teacher_that_stops_after_grasping_never_succeeds():
+class RecordingCache(dict):
+    """Teacher cache that records which descriptions the teacher was asked about."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.asked = []
+
+    def __getitem__(self, text):
+        self.asked.append(text)
+        return super().__getitem__(text)
+
+
+def test_teacher_is_not_asked_while_pick_runs():
     env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[3.0, 0.8, 0.0], max_steps=60)
-    cache = dict(GOOD_TEACHER, **{hn.HOLD: {"probs": {"do nothing": 1.0}}})  # what Qwen3-8B answers
+    cache = RecordingCache(dict(GOOD_TEACHER, **{hn.HOLD: {"probs": {"do nothing": 1.0}}}))  # Qwen3-8B's answer
     success, steps, _ = run(env, "teacher", cache)
-    assert not success and steps == 60 and env.sim.grasp_mgr.is_grasped and env.arm_steps == 0
+    assert success and env.sim.grasp_mgr.snaps == 1 and env.arm_steps > 0
+    assert hn.HOLD not in cache.asked and len(cache.asked) == 9  # 8 navigate steps + the step that grasps
+    assert steps == 9 + env.arm_steps
+
+
+def test_scripted_mode_runs_pick_the_same_way(capsys):
+    env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[3.0, 0.8, 0.0])
+    env.reset()
+    hn.run_episode(env, "scripted", hn.Options(env, reach=1.2, step=0.25), None, None, verbose=True)
+    trace = [line for line in capsys.readouterr().out.splitlines() if "t=" in line and "end t=" not in line]
+    assert "pick running, no new plan" in trace[-1] and "pick running" not in trace[0]
 
 
 def test_unparsable_plan_is_a_noop():
@@ -167,7 +189,7 @@ def test_unparsable_plan_is_a_noop():
     env.reset()
     opts = hn.Options(env, reach=1.2, step=0.25)
     before = env.sim.articulated_agent.base_pos.copy()
-    assert hn.execute(hn.plan_to_options("dance around", opts)) is None
+    assert hn.execute(hn.plan_to_options("dance around", opts)) == (None, None)
     assert np.allclose(before, env.sim.articulated_agent.base_pos) and not env.sim.grasp_mgr.is_grasped
 
 
@@ -250,5 +272,5 @@ def test_check_mode_fails_the_job_when_the_object_is_unreachable(monkeypatch, tm
 def test_teacher_mode_with_the_real_qwen3_8b_cache(monkeypatch, tmp_path):
     run_main(monkeypatch, tmp_path, "teacher")
     summary = json.loads((tmp_path / "results" / "habitat" / "navpick_teacher_summary.json").read_text())
-    # Qwen3-8B grasps, then answers "do nothing" once it holds the object, so the arm never returns to rest
-    assert summary["episodes"] == 4 and summary["success_rate"] == 0.0 and summary["mean_steps"] == 300
+    # Qwen3-8B answers "do nothing" when holding, but is not asked then: the running pick finishes first
+    assert summary["episodes"] == 4 and summary["success_rate"] == 1.0

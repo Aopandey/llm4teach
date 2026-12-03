@@ -224,7 +224,9 @@ The code differs from the paper in ways that matter. We follow the **code** for 
 | LavaDoorKey (lava-aware skills) | 100% | 0.88 | 20.4 |
 | DivergedDoorKey (10×10, 60 steps) | 100% | 0.64 | 24.2 |
 | LavaDoorKey with the **authors' lava-walkable skills** | **75.2%** | 0.67 | 17.2 |
-- Habitat runs under WSL2 instead of native Linux. Its scope (steps, skills) depends on the Phase 0b check.
+- Habitat runs headless on the Explorer cluster (conda env), at reduced scale (section 13).
+- **Habitat pick runs to completion once it starts (Dec 3).** Pick is one scripted multi-step option: a magic grasp, then the task's arm controller brings the end effector back to rest (`pick_success` unchanged). After it grasps, it keeps control until it finishes, and only then is a new plan requested (call-and-return), in both scripted and teacher modes. MiniGrid, and Habitat's navigate, re-plan every step.
+  - **Why:** once it holds the object, Qwen3-8B answers "no action" in all 10 samples. Re-planning every step would stop the pick halfway, with the arm short of rest.
 
 ## 10. Risks and mitigations
 

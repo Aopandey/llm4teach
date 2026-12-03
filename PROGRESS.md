@@ -251,4 +251,7 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
 - **Every episode logs why it ended:** `force_terminate`, robot force, collisions and hold-constraint status on the last step.
 - **The job runs the check only** (the same 5 smoke episodes) unless submitted with `eval`.
 
-**Qwen3-8B in the holding state:** it answers "do nothing" (8/10 samples), because the prompt says "pick up the object" and nothing about the arm. In teacher-only mode it therefore grasps and stops. The prompt question is open.
+**Qwen3-8B in the holding state:** all 10 answers amount to no action, because the prompt says "pick up the object" and nothing about the arm. Re-planning every step would therefore stop the pick halfway.
+- **Fix (Dec 3):** once pick has grasped, it keeps control until the arm is back at rest. Only then is the next plan requested (call-and-return), in both modes. The prompt is unchanged.
+- **In the trace,** these steps show `plan='(pick running, no new plan)'`.
+- This deviation is recorded in [PLAN.md](PLAN.md) section 9.
