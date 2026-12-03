@@ -222,3 +222,17 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
 - **The logits teacher on DivergedDoorKey beats sampling:** 100% vs 66% success. Its plan probabilities come from token scores over a fixed candidate list, so it can't propose malformed plans.
 
 **First finished main-grid run:** SimpleDoorKey, LLM4Teach (8B), seed 0, after 10k iterations (about 2 hours on Explorer): **100% eval success, return 0.88.** The paper reports 96.4% and 0.81.
+
+## Phase 6: Habitat Tier 1, Nav&Pick (Dec 2–3) 🔄 install done, evaluation job ready
+
+- **Install:** job 12351815 completed. The headless V100 smoke test ran RearrangePick at **70 steps/sec**.
+- **Missing-navmesh warnings** (`v3_sc4_staging_05..20` and others): the scene dataset lists `.navmesh` files that weren't downloaded. The pick task never reads them, because `RearrangeSim` rebuilds the navmesh from the scene each time it loads one (`_recompute_navmesh`, habitat-lab v0.3.3). The check below confirms the rebuilt navmesh in every evaluation scene.
+- **Files to open:**
+  - [scripts/habitat_navpick.py](scripts/habitat_navpick.py): task, scripted options, navmesh check, evaluation.
+  - [scripts/slurm/habitat_navpick.sbatch](scripts/slurm/habitat_navpick.sbatch).
+  - [tests/test_habitat_navpick_logic.py](tests/test_habitat_navpick_logic.py): fake simulator, 9 tests.
+- **The job, in order, on the same 50 fixed episodes** (each episode is reset with its own seed, so every mode gets the same target and spawn):
+  1. `check`: for each episode, verify the navmesh loaded, is non-empty, and has a path to within 1.2 m of the object. Then run a scripted navigate+pick smoke test on the first episode of 5 scenes. **If either fails, the job stops here.**
+  2. `scripted`: the options alone, no LLM (upper bound).
+  3. `teacher`: Qwen3-8B acting alone, using its cached answers.
+- **Habitat RL training (Tier 2): on hold.**
