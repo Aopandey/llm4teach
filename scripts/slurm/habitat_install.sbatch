@@ -50,8 +50,10 @@ if [ ! -f data/.rearrange_assets_ok ]; then
 fi
 # The first attempt cloned the datasets before git-lfs existed, leaving 130-byte pointer files instead of
 # meshes. Fetch the real files in every dataset repo (quick no-op once done), then verify none are left.
+# `install --local` writes the LFS filters into that clone's own .git/config (nothing global); without
+# them `git lfs pull` prints "Skipping object checkout" and still exits 0.
 for repo in data/versioned_data/*/; do
-  if [ -d "$repo/.git" ]; then (cd "$repo" && git lfs pull); fi
+  if [ -d "$repo/.git" ]; then (cd "$repo" && git lfs install --local && git lfs pull); fi
 done
 # grep exits 1 when a batch has no matches: treat that as clean, but let real scan errors (exit 2) stop the job.
 # -size -1024c = under 1024 bytes (-size -1k would match only empty files: find rounds sizes up to whole KiB).
