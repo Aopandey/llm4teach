@@ -48,7 +48,7 @@ def test_identical_files_and_log(tmp_path, monkeypatch, capsys):
     out = run(monkeypatch, capsys, write(tmp_path, "a.csv", ROWS), write(tmp_path, "b.csv", ROWS), "--log", str(log))
     assert "3 in both; only in one file: none" in out and "differences in start_dist_m" in out
     assert "per-episode differences in end reason: 0" in out
-    assert "end reasons, scripted: {'success': 1, 'timeout, holding the object': 1, 'force_terminate': 1}" in out
+    assert "end reasons, scripted: {'success': 1, 'timed out holding the object': 1, 'force_terminate': 1}" in out
     assert "VERDICT: IDENTICAL per-episode results on 3 episodes" in out
 
 

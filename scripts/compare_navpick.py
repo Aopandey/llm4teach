@@ -40,8 +40,8 @@ def reason(steps, success, force, hold_violated, holding, max_steps):
         return "force_terminate"
     if hold_violated == "True":
         return "hold constraint violated"
-    if int(steps) >= max_steps:
-        return "timeout, holding the object" if holding == "True" else "timeout, never grasped"
+    if int(steps) >= max_steps:  # holding is only known at the final step
+        return "timed out holding the object" if holding == "True" else "timed out empty-handed"
     return "ended early, other"
 
 

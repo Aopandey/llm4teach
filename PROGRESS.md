@@ -289,12 +289,22 @@ The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran 
 | Scripted options (no LLM) | 27/50 = **54.0%** | 27/49 = 55.1% | 87.6 | 4.985 |
 | Qwen3-8B acting alone | 27/50 = **54.0%** | 27/49 = 55.1% | 87.6 | 4.985 |
 
-- **Per-episode comparison: pending.** The aggregates are identical. [scripts/compare_navpick.py](scripts/compare_navpick.py) joins the two per-episode CSVs on `episode_id` and compares spawn distance, success, steps, return and (from the job log) the end reason. Identical behavior is recorded only once it reports `IDENTICAL`. The first attempt, on the Explorer login node, was `Killed` before printing anything; it's being rerun on a CPU compute node with the same CSVs and log.
+- **Per-episode comparison: confirmed** (compute-node job 12373581, run on the CSVs and log of job 12373170). The two modes match on every recorded field (spawn distance, fault flag, success, steps, return) and on the end reason, in all 50 paired episodes. (The first attempt, on the login node, was `Killed` before printing anything.)
 - **Why the scores match:** in every state the teacher can reach, its cached answer is one plan with probability 1.0 (10/10 samples), and it selects the same option as the scripted plan:
   - **Far, holding nothing:** "navigate, pick", exactly the scripted plan.
   - **Next to the object, holding nothing:** "pick". The scripted plan's navigate stops first at the same 1.2 m, so it also picks.
   - **Holding the object:** never asked, because the running pick finishes first.
 
-  With identical resets and deterministic physics, the two runs should be step-for-step the same. So Qwen matched the scripted policy using the shared skills, and that's by construction. It shows the 8B teacher picks the right option in both decision states. It can't separate the LLM from the scripted controller: the 54% is the ceiling of the scripted skills.
-- **Failure breakdown: pending.** Why the scripted skills fail on 23/50 episodes. The comparison's `--log` end reasons (timeout holding, timeout without a grasp, force_terminate) will say.
+  With identical resets and deterministic physics, the two runs were expected to match, and they do on every recorded field. So Qwen matched the scripted policy using the shared skills, and that's by construction. It shows the 8B teacher picks the right option in both decision states. It can't separate the LLM from the scripted controller: the 54% is the ceiling of the scripted skills.
+- **Failure breakdown: confirmed** (job 12373581). It's the same in both modes:
+
+  | End reason | Scripted | Qwen3-8B |
+  |---|---|---|
+  | Success | 27 | 27 |
+  | Force-limit termination | 12 | 12 |
+  | Timed out empty-handed | 11 | 11 |
+  | **Total** | **50** | **50** |
+
+  - **Force-limit terminations:** 35555, the sole frozen simulator fault, is necessarily one of the 12: every replay of it, moving or standing still, ended by `force_terminate` at step 2. Excluding it leaves 27 successes, 11 force-limit terminations and 11 empty-handed timeouts out of 49. The other 11 didn't happen with the robot standing still (the screen flagged only 35555), so they depend on the robot's motion. Their cause hasn't been diagnosed.
+  - **"Timed out empty-handed":** the log records holding status only at the final step, so this says nothing about earlier grasps.
 - **Habitat RL training (Tier 2): still on hold.**
