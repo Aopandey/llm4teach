@@ -323,6 +323,7 @@ Abstracts checked. Read the full papers before citing details.
 - Nav&Pick running on a GPU node.
 - The scripted skills working.
 - The **LLM-solely** result in Habitat.
+- **Status (Dec 3): done.** Eval job 12373170: scripted options and Qwen3-8B acting alone both reach 27/50 (54.0%), or 27/49 (55.1%) excluding the frozen fault 35555. See PROGRESS.md, Phase 6.
 
 **Tier 2 (if Tier 1 is done by Dec 3)**
 - Short **Baseline RL vs LLM4Teach** training in Habitat.

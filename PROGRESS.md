@@ -279,3 +279,22 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
 - **Still to do:** freeze the list from the 50-episode screen, then check, then eval.
 
 **Screen job 12372905 (Dec 3): 1/50 flagged.** Only 35555 (v3_sc0_staging_11, step 2, plant–drawer contact, no robot contact) ends by `force_terminate` with the robot standing still. You confirmed it as the sole exclusion, and it's frozen in [scripts/slurm/navpick_sim_faults.json](scripts/slurm/navpick_sim_faults.json). **Next:** the check-only job, then the eval once it prints `CHECK PASSED`.
+
+### Habitat Tier 1 result (eval job 12373170, Dec 3)
+
+The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran on the same 50 fixed episodes (seed 0), with 35555 as the only frozen simulator fault.
+
+| Mode | Success, all 50 (headline) | Excluding fault 35555 | Mean steps | Mean return |
+|---|---|---|---|---|
+| Scripted options (no LLM) | 27/50 = **54.0%** | 27/49 = 55.1% | 87.6 | 4.985 |
+| Qwen3-8B acting alone | 27/50 = **54.0%** | 27/49 = 55.1% | 87.6 | 4.985 |
+
+- **Per-episode comparison: pending.** The aggregates are identical. [scripts/compare_navpick.py](scripts/compare_navpick.py) joins the two per-episode CSVs on `episode_id` and compares spawn distance, success, steps, return and (from the job log) the end reason. Identical behavior is recorded only once it reports `IDENTICAL`.
+- **Why the scores match:** in every state the teacher can reach, its cached answer is one plan with probability 1.0 (10/10 samples), and it selects the same option as the scripted plan:
+  - **Far, holding nothing:** "navigate, pick", exactly the scripted plan.
+  - **Next to the object, holding nothing:** "pick". The scripted plan's navigate stops first at the same 1.2 m, so it also picks.
+  - **Holding the object:** never asked, because the running pick finishes first.
+
+  With identical resets and deterministic physics, the two runs should be step-for-step the same. So Qwen matched the scripted policy using the shared skills, and that's by construction. It shows the 8B teacher picks the right option in both decision states. It can't separate the LLM from the scripted controller: the 54% is the ceiling of the scripted skills.
+- **Open question:** why the scripted skills fail on 23/50 episodes. The comparison's `--log` end reasons (timeout holding, timeout without a grasp, force_terminate) will say.
+- **Habitat RL training (Tier 2): still on hold.**
