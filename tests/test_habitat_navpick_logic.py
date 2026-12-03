@@ -44,7 +44,8 @@ class FakeAgent:
 
     def __init__(self, pos):
         self.base_pos, self.base_rot = np.array(pos, dtype=float), 0.0
-        self.sim_obj = types.SimpleNamespace(joint_positions=[0.0] * 9)
+        self.sim_obj = types.SimpleNamespace(joint_positions=[0.0] * 9, object_id=99,
+                                             get_link_name=lambda i: f"link{i}")
         self.params = types.SimpleNamespace(arm_joints=list(range(15, 22)))
         self.joint_pos_indices = {j: j - 13 for j in range(15, 22)}
         identity = types.SimpleNamespace(transform_point=lambda p: p)
@@ -68,8 +69,10 @@ class FakeGrasp:
 class FakeEnv:
     """snap_gap: how far (x) the closest navigable floor point is from the object; > reach = unreachable."""
 
-    def __init__(self, start, obj, max_steps=300, snap_gap=0.0, scenes=("sc_b", "sc_a", "sc_b", "sc_a", "sc_c")):
+    def __init__(self, start, obj, max_steps=300, snap_gap=0.0, scenes=("sc_b", "sc_a", "sc_b", "sc_a", "sc_c"),
+                 ends_on_success=True):
         self.start, self.obj, self.max_steps, self.snap_gap = start, obj, max_steps, snap_gap
+        self.ends_on_success = ends_on_success  # real habitat.Env: False (only its RL wrapper ends on success)
         self.episodes = [types.SimpleNamespace(scene_id=f"data/replica_cad/configs/scenes/{s}.scene_instance.json",
                                                episode_id=str(i)) for i, s in enumerate(scenes)]
         self.current_episode, self.seeds = None, []
@@ -81,7 +84,15 @@ class FakeEnv:
         self.sim = types.SimpleNamespace(
             articulated_agent=FakeAgent(self.start), pathfinder=FakePathfinder(), grasp_mgr=FakeGrasp(),
             safe_snap_point=lambda p: np.array([p[0] - self.snap_gap, 0.0, p[2]]),  # floor point near the object
-            scene_obj_ids=[7, 42], get_scene_pos=lambda: np.array([[0, 0, 0], self.obj], dtype=float))
+            scene_obj_ids=[7, 42], get_scene_pos=lambda: np.array([[0, 0, 0], self.obj], dtype=float),
+            get_physics_contact_points=lambda: [  # robot link 3 on the stage, the target object on the stage
+                types.SimpleNamespace(object_id_a=99, link_id_a=3, object_id_b=-1, link_id_b=-1,
+                                      normal_force=12.5, contact_distance=-0.01),
+                types.SimpleNamespace(object_id_a=42, link_id_a=-1, object_id_b=-1, link_id_b=-1,
+                                      normal_force=-3.0, contact_distance=0.0)],
+            get_rigid_object_manager=lambda: types.SimpleNamespace(
+                get_object_by_id=lambda i: types.SimpleNamespace(handle="002_master_chef_can") if i == 42 else None),
+            get_articulated_object_manager=lambda: types.SimpleNamespace(get_object_by_id=lambda i: None))
         self.task = types.SimpleNamespace(abs_targ_idx=1, desired_resting=REST)
         self.t, self.arm_steps = 0, 0
         return {"head_depth": None}
@@ -106,7 +117,7 @@ class FakeEnv:
 
     @property
     def episode_over(self):
-        return self.get_metrics()["pick_success"] or self.t >= self.max_steps
+        return (self.ends_on_success and self.get_metrics()["pick_success"]) or self.t >= self.max_steps
 
 
 def load_script():
@@ -244,11 +255,11 @@ def test_navmesh_check_flags_unreachable_objects():
     assert row["path_found"] and not row["reachable"] and row["goal_to_obj_m"] == 2.0
 
 
-def run_main(monkeypatch, tmp_path, mode, **env_kwargs):
+def run_main(monkeypatch, tmp_path, mode, *extra, **env_kwargs):
     monkeypatch.setattr(hn, "REPO", tmp_path)  # results go to tmp_path/results/habitat
     monkeypatch.setattr(hn, "make_env", lambda spawn, max_steps: FakeEnv(
         start=[0.0, 0.5, 0.0], obj=[3.0, 0.8, 0.0], max_steps=max_steps, **env_kwargs))
-    monkeypatch.setattr(sys, "argv", ["habitat_navpick.py", "--mode", mode, "--episodes", "4", "--smoke", "2"])
+    monkeypatch.setattr(sys, "argv", ["habitat_navpick.py", "--mode", mode, "--episodes", "4", "--smoke", "2", *extra])
     hn.main()
 
 
@@ -274,3 +285,22 @@ def test_teacher_mode_with_the_real_qwen3_8b_cache(monkeypatch, tmp_path):
     summary = json.loads((tmp_path / "results" / "habitat" / "navpick_teacher_summary.json").read_text())
     # Qwen3-8B answers "do nothing" when holding, but is not asked then: the running pick finishes first
     assert summary["episodes"] == 4 and summary["success_rate"] == 1.0
+
+
+def test_episode_stops_at_the_first_success_even_if_the_env_does_not():
+    env = FakeEnv(start=[0.0, 0.5, 0.0], obj=[3.0, 0.8, 0.0], ends_on_success=False)
+    success, steps, _ = run(env, "scripted")
+    assert success and steps == 9 + env.arm_steps < 300  # not run on to max_steps after succeeding
+
+
+def test_diagnose_replays_one_episode_four_ways(monkeypatch, tmp_path, capsys):
+    episode_id = hn.select_episodes(FakeEnv(start=[0, 0, 0], obj=[1, 0, 0]), 4, seed=0)[2].episode_id
+    run_main(monkeypatch, tmp_path, "diagnose", "--episode-id", episode_id, "--diag-steps", "3")
+    out = capsys.readouterr().out
+    assert f"episode {episode_id} (sc_b), evaluation index 2, reset seed 2" in out and "DIAGNOSE DONE" in out
+    blocks = out.split("== ")[1:]
+    assert len(blocks) == 4 and all(block.count("  t=") == 3 for block in blocks)
+    assert "ROBOT[link3] | stage  N=12.5 distance=-0.010" in out and "002_master_chef_can | stage  N=3" in out
+    assert "moved 0.250 m" in blocks[0] and "turned +0.0" in blocks[1] and "moved 0.083 m" in blocks[2]
+    assert "moved 0.000 m" in blocks[3] and "moved 0.250" not in blocks[3]
+    assert "force instant=0 accum=0 force_terminate=False" in out

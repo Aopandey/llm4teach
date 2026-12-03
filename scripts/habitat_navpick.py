@@ -16,10 +16,15 @@ dataset, each reset with its own fixed seed, so target object and robot spawn ar
              and every smoke episode succeeded.
   scripted - the plan "navigate, pick" every step: upper bound of the options, no LLM.
   teacher  - Qwen3-8B acting alone: each step a plan is sampled from its cached answers.
+  diagnose - replay one fixed evaluation episode (--episode-id) from the same reset several ways (as in
+             the smoke test, without turning, with base_velocity-sized steps, standing still) and print,
+             each step, the base movement and rotation, the force measures, and the largest contacts with
+             the bodies involved. The force limit counts every contact in the scene, not only the robot's.
 
 Task: habitat-lab's RearrangePick (Fetch robot, ReplicaCAD apartment, YCB object on a table), but the robot
 spawns up to --spawn-dist metres from the object, so it has to navigate first (paper: "Nav & Pick").
-Success = habitat-lab's own pick_success measure (target object held, arm at rest).
+Success = habitat-lab's own pick_success measure (target object held, arm at rest). The episode ends at the
+first success, as pick.yaml's end_on_success intends (habitat.Env leaves that to its RL wrapper).
 
 Options (scripted stand-ins for the paper's pre-trained ResNet skills, see PLAN.md section 13), used
 unchanged by the scripted and teacher modes:
@@ -57,6 +62,7 @@ NEAR = "Agent is next to <object>, holds <nothing>."
 HOLD = "Agent is next to <object>, holds <object>."
 FAR_HOLD = "Agent is far from <object>, holds <object>."  # not expected (the object is in the hand), cached anyway
 ARM_STEP = 0.0125  # rad: habitat.task.actions.arm_action.delta_pos_limit (default, not overridden for pick)
+SCRIPTED_PLAN = "navigate to <object>, pick up <object>"
 REST_TOL = 0.05  # m: the pick option stops moving the arm this close to rest (pick_success needs < 0.15)
 END_KEYS = ("pick_success", "force_terminate", "articulated_agent_force", "robot_collisions",
             "did_violate_hold_constraint")
@@ -148,8 +154,8 @@ def face(agent, point):
 
 
 class Options:
-    def __init__(self, env, reach, step):
-        self.env, self.reach, self.step = env, reach, step
+    def __init__(self, env, reach, step, turn=True):
+        self.env, self.reach, self.step, self.turn = env, reach, step, turn  # turn=False: diagnose only
 
     # Each option returns (action, terminated): the env action to take this step, or None if it did not act.
 
@@ -170,7 +176,8 @@ class Options:
         new = base.copy()
         new[[0, 2]] += (nxt - base)[[0, 2]] * min(1.0, self.step / max(gap, 1e-6))
         agent.base_pos = mn.Vector3(*new)
-        face(agent, nxt)
+        if self.turn:
+            face(agent, nxt)
         return noop_action(), False
 
     def pick(self):
@@ -229,7 +236,7 @@ def run_episode(env, mode, opts, cache, rng, verbose=False):
                 running = None  # pick finished: back to choosing plans
         if action is None:
             if mode == "scripted":
-                plan = "navigate to <object>, pick up <object>"
+                plan = SCRIPTED_PLAN
             else:
                 plans, probs = zip(*cache[text]["probs"].items())
                 plan = plans[rng.choice(len(plans), p=np.array(probs) / sum(probs))]
@@ -245,6 +252,8 @@ def run_episode(env, mode, opts, cache, rng, verbose=False):
                   f" now holding={env.sim.grasp_mgr.is_grasped} ee_to_rest={metrics.get('ee_to_rest_distance', -1):.3f}"
                   f" pick_success={metrics.get('pick_success')}", flush=True)
         prev = text
+        if metrics.get("pick_success"):
+            break  # end_on_success: habitat.Env does not apply it (only habitat's RL env wrapper does)
     metrics = env.get_metrics()
     print(f"  end t={t}: " + " ".join(f"{k}={metrics.get(k)}" for k in END_KEYS)
           + f" holding={env.sim.grasp_mgr.is_grasped}", flush=True)
@@ -283,9 +292,78 @@ def check_passed(rows, reach):
     return not no_mesh and len(smoke) > 0 and all(smoke)
 
 
+def body(sim, obj_id, link_id):
+    """Readable name of one side of a contact."""
+    robot = sim.articulated_agent.sim_obj
+    try:
+        if obj_id == -1:  # habitat-sim's id for the static stage (walls, floor, fixed furniture)
+            return "stage"
+        if obj_id == robot.object_id:
+            return f"ROBOT[{robot.get_link_name(link_id) if link_id >= 0 else 'base'}]"
+        ro = sim.get_rigid_object_manager().get_object_by_id(obj_id)
+        if ro is not None:
+            return ro.handle
+        ao = sim.get_articulated_object_manager().get_object_by_id(obj_id)
+        if ao is not None:
+            return f"{ao.handle}[{ao.get_link_name(link_id) if link_id >= 0 else 'base'}]"
+    except Exception as e:  # a failed name lookup must not hide the force numbers
+        return f"id{obj_id}/link{link_id} ({type(e).__name__})"
+    return f"id{obj_id}/link{link_id}"
+
+
+def top_contacts(sim, n=3):
+    contacts = sorted(sim.get_physics_contact_points(), key=lambda c: -abs(c.normal_force))[:n]
+    return [f"{body(sim, c.object_id_a, c.link_id_a)} | {body(sim, c.object_id_b, c.link_id_b)}"
+            f"  N={abs(c.normal_force):.3g} distance={getattr(c, 'contact_distance', float('nan')):.3f}"
+            for c in contacts]
+
+
+def force_line(metrics):
+    force = metrics.get("articulated_agent_force") or {}
+    return (f"force instant={force.get('instant', float('nan')):.3g} accum={force.get('accum', float('nan')):.3g}"
+            f" force_terminate={metrics.get('force_terminate')} robot_collisions={metrics.get('robot_collisions')}")
+
+
+def diagnose(env, episodes, args):
+    """Replay one fixed evaluation episode from its exact reset, several ways, logging each step."""
+    index = [str(ep.episode_id) for ep in episodes].index(args.episode_id)  # ValueError: not in the eval set
+    ep, seed = episodes[index], args.seed * 100_000 + index
+    variants = [("as in the smoke test: 0.25 m per step, turn to the waypoint", Options(env, args.reach, 0.25)),
+                ("no turning: 0.25 m per step, keep the spawn heading", Options(env, args.reach, 0.25, turn=False)),
+                ("small steps: 0.083 m per step (base_velocity's maximum), turn", Options(env, args.reach, 10 / 120)),
+                ("standing still: no-op only", None)]
+    print(f"episode {ep.episode_id} ({scene_name(ep)}), evaluation index {index}, reset seed {seed}")
+    for name, opts in variants:
+        reset_fixed(env, ep, seed)
+        agent, (_, obj) = env.sim.articulated_agent, target(env)
+        print(f"== {name}\n  reset: base {np.round(np.array(agent.base_pos), 3)} yaw {math.degrees(agent.base_rot):.1f} deg,"
+              f" object {np.round(obj, 3)}, 2D distance {dist2d(agent.base_pos, obj):.2f} m;"
+              f" {force_line(env.get_metrics())}")
+        for line in top_contacts(env.sim):
+            print(f"    contact {line}")
+        for t in range(1, args.diag_steps + 1):
+            pos0, yaw0 = np.array(agent.base_pos), agent.base_rot
+            action = noop_action() if opts is None else execute(plan_to_options(SCRIPTED_PLAN, opts))[0]
+            pos1, yaw1 = np.array(agent.base_pos), agent.base_rot  # the option's teleport, before physics
+            env.step(action or noop_action())
+            pos2, yaw2 = np.array(agent.base_pos), agent.base_rot  # after the physics step
+            print(f"  t={t}: base {np.round(pos0[[0, 2]], 3)} -> {np.round(pos1[[0, 2]], 3)} (moved {dist2d(pos0, pos1):.3f} m,"
+                  f" height {pos0[1]:.3f} -> {pos1[1]:.3f}), yaw {math.degrees(yaw0):.1f} -> {math.degrees(yaw1):.1f} deg"
+                  f" (turned {(math.degrees(yaw1 - yaw0) + 180) % 360 - 180:+.1f}); after physics: moved {dist2d(pos1, pos2):.3f} m,"
+                  f" yaw {math.degrees(yaw2):.1f}; {force_line(env.get_metrics())}")
+            for line in top_contacts(env.sim):
+                print(f"    contact {line}")
+            if env.episode_over:
+                print(f"  episode over at t={t}")
+                break
+    print("DIAGNOSE DONE")
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["check", "scripted", "teacher"], required=True)
+    p.add_argument("--mode", choices=["check", "scripted", "teacher", "diagnose"], required=True)
+    p.add_argument("--episode-id", default="35555", help="diagnose: the evaluation episode to replay")
+    p.add_argument("--diag-steps", type=int, default=6, help="diagnose: steps per variant")
     p.add_argument("--episodes", type=int, default=50, help="size of the fixed evaluation set")
     p.add_argument("--smoke", type=int, default=5, help="check: smoke-test the first episode of this many scenes")
     p.add_argument("--spawn-dist", type=float, default=6.0, help="pick task default is 2.0 (no navigation needed)")
@@ -305,6 +383,8 @@ def main():
     episodes = select_episodes(env, args.episodes, args.seed)
     print(f"evaluation set: {len(episodes)} of {len(env.episodes)} dataset episodes,"
           f" {len({ep.scene_id for ep in episodes})} scenes", flush=True)
+    if args.mode == "diagnose":
+        return diagnose(env, episodes, args)
 
     start, rows, smoked = time.time(), [], set()
     for i, ep in enumerate(episodes):

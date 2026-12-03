@@ -4,6 +4,7 @@
 # results/teacher_cache/Qwen3-8B/NavPick_sample.json). No RL training here.
 # Submit from the repo root:  mkdir -p logs && sbatch scripts/slurm/habitat_navpick.sbatch        (check only)
 #                             sbatch scripts/slurm/habitat_navpick.sbatch eval   (check, then the 50-episode eval)
+#                             sbatch scripts/slurm/habitat_navpick.sbatch diagnose 35555   (replay one episode only)
 # Results: results/habitat/navpick_check_episodes.csv, navpick_{scripted,teacher}_{summary.json,episodes.csv}
 #SBATCH --job-name=habitat-navpick
 #SBATCH --account=r.venkatesaramani
@@ -19,6 +20,12 @@ module load miniconda3/25.9.1
 eval "$(conda shell.bash hook)"
 conda activate /projects/privAI/pandey.av/envs/habitat
 cd /projects/privAI/pandey.av/habitat-lab  # habitat-lab configs load data/... relative to here
+
+if [ "$1" = "diagnose" ]; then
+  echo "== diagnose: replay evaluation episode ${2:-35555} (base movement, rotation, forces, contacts)"
+  python "$REPO/scripts/habitat_navpick.py" --mode diagnose --episodes 50 --episode-id "${2:-35555}"
+  exit 0
+fi
 
 # All three steps use the same 50 fixed episodes. The check exits 1 (set -e stops the job) unless the
 # navmesh is there in every evaluation scene and the scripted navigate+pick smoke test succeeds.

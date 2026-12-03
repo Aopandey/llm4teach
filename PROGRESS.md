@@ -255,3 +255,9 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
 - **Fix (Dec 3):** once pick has grasped, it keeps control until the arm is back at rest. Only then is the next plan requested (call-and-return), in both modes. The prompt is unchanged.
 - **In the trace,** these steps show `plan='(pick running, no new plan)'`.
 - This deviation is recorded in [PLAN.md](PLAN.md) section 9.
+
+**Check job 12371325 (Dec 3): smoke test 4/5.**
+- **Episode 35555** (v3_sc0_staging_11) ended at step 2, before grasping: `force_terminate=True`, instant force about 2.45e9, `robot_collisions` all 0.
+  - The force limit isn't a robot-only measure. With `count_obj_collisions` on (the default), `RobotForce` takes the largest normal force over *every* contact in the scene. So the spike says what stopped the episode, but not that the robot caused it.
+  - **Next:** `--mode diagnose` replays 35555 from its exact reset four ways (as in the smoke test, no turning, 0.083 m steps, standing still). Each step it logs the base movement and rotation, the forces, and the 3 largest contacts with both bodies named. The force limit and `pick_success` are unchanged.
+- **The 4 successes ran to t=300:** `habitat.Env` doesn't apply `end_on_success` (only habitat's RL wrapper does). The loop now stops at the first `pick_success`, so step counts and returns are real. The criterion is unchanged.
