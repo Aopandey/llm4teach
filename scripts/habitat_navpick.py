@@ -22,7 +22,12 @@ dataset, each reset with its own fixed seed, so target object and robot spawn ar
              the bodies involved. The force limit counts every contact in the scene, not only the robot's.
   screen   - every evaluation episode, reset as in the evaluation, with the robot standing still (no-op)
              until it ends: which episodes the force limit ends without any robot motion, at which step,
-             and the largest contact at the end.
+             and the largest contact at the end; prints the early-fault candidates (see load_faults).
+
+Simulator faults: scripts/slurm/navpick_sim_faults.json is the frozen list of confirmed early simulator faults,
+decided from the screen before any evaluation. check, scripted and teacher refuse to run without it. Summaries
+report success over all evaluation episodes (headline) and over the episodes not on the list; the smoke test
+skips listed episodes (the next valid episode in the same scene takes its place).
 
 Task: habitat-lab's RearrangePick (Fetch robot, ReplicaCAD apartment, YCB object on a table), but the robot
 spawns up to --spawn-dist metres from the object, so it has to navigate first (paper: "Nav & Pick").
@@ -67,6 +72,7 @@ FAR_HOLD = "Agent is far from <object>, holds <object>."  # not expected (the ob
 ARM_STEP = 0.0125  # rad: habitat.task.actions.arm_action.delta_pos_limit (default, not overridden for pick)
 SCRIPTED_PLAN = "navigate to <object>, pick up <object>"
 REST_TOL = 0.05  # m: the pick option stops moving the arm this close to rest (pick_success needs < 0.15)
+EARLY_FAULT_STEPS = 5  # a stand-still force_terminate this early is a simulator fault; later ones never qualify
 END_KEYS = ("pick_success", "force_terminate", "articulated_agent_force", "robot_collisions",
             "did_violate_hold_constraint")
 
@@ -80,6 +86,17 @@ def make_env(spawn_dist, max_steps):
         ],
     )
     return habitat.Env(config=config)
+
+
+def load_faults():
+    """Episode ids of the frozen list of confirmed early simulator faults (scripts/slurm/navpick_sim_faults.json),
+    decided from the stand-still screen before any evaluation and used identically by check, scripted and teacher.
+    A fault qualifies only if, reset as in the evaluation with the robot standing still, force_terminate fires
+    within EARLY_FAULT_STEPS steps and the contact that triggers it does not involve the robot."""
+    path = REPO / "scripts" / "slurm" / "navpick_sim_faults.json"
+    if not path.exists():
+        sys.exit(f"{path} is missing: freeze the simulator-fault list from the stand-still screen first")
+    return {str(f["episode_id"]) for f in json.loads(path.read_text())["faults"]}
 
 
 def select_episodes(env, n, seed):
@@ -385,7 +402,8 @@ def main():
     p.add_argument("--episode-id", default="35555", help="diagnose: the evaluation episode to replay")
     p.add_argument("--diag-steps", type=int, default=6, help="diagnose: steps per variant")
     p.add_argument("--episodes", type=int, default=50, help="size of the fixed evaluation set")
-    p.add_argument("--smoke", type=int, default=5, help="check: smoke-test the first episode of this many scenes")
+    p.add_argument("--smoke", type=int, default=5,
+                   help="check: smoke-test the first episode of this many scenes that is not a frozen simulator fault")
     p.add_argument("--spawn-dist", type=float, default=6.0, help="pick task default is 2.0 (no navigation needed)")
     p.add_argument("--max-steps", type=int, default=300)
     p.add_argument("--reach", type=float, default=1.2, help="metres (2D) from base to object counted as 'next to'")
@@ -405,6 +423,9 @@ def main():
           f" {len({ep.scene_id for ep in episodes})} scenes", flush=True)
     if args.mode == "diagnose":
         return diagnose(env, episodes, args)
+    faults = load_faults() if args.mode in ("check", "scripted", "teacher") else None
+    if faults is not None:
+        print(f"frozen simulator faults in the evaluation set: {sorted(faults & {str(e.episode_id) for e in episodes})}")
 
     start, rows, smoked = time.time(), [], set()
     for i, ep in enumerate(episodes):
@@ -412,11 +433,14 @@ def main():
         _, obj = target(env)
         row = {"episode": i, "episode_id": ep.episode_id, "scene": scene_name(ep),
                "start_dist_m": round(dist2d(env.sim.articulated_agent.base_pos, obj), 2)}
+        if faults is not None:
+            row["sim_fault"] = int(str(ep.episode_id) in faults)
         if args.mode == "check":
             if i == 0:
                 print("metrics:", sorted(env.get_metrics()))
             row.update(navmesh_check(env, args.reach))
-            if row["scene"] not in smoked and len(smoked) < args.smoke:
+            # a faulty episode is skipped: the next valid one in its scene (if any) is that scene's smoke test
+            if not row["sim_fault"] and row["scene"] not in smoked and len(smoked) < args.smoke:
                 smoked.add(row["scene"])
                 print(f"smoke test, episode {i} ({row['scene']}):")
                 success, steps, _ = run_episode(env, "scripted", opts, None, rng, verbose=True)
@@ -447,14 +471,21 @@ def main():
         print(f"SCREEN: {len(bad)}/{len(rows)} evaluation episodes end by force_terminate with the robot standing still")
         for r in bad:
             print(f"  {r['episode_id']} ({r['scene']}) at step {r['noop_steps']}: {r['top_contact']}")
+        early = [r["episode_id"] for r in bad if r["noop_steps"] <= EARLY_FAULT_STEPS and "ROBOT[" not in r["top_contact"]]
+        print(f"EARLY FAULT CANDIDATES (force_terminate within {EARLY_FAULT_STEPS} steps, robot not in the contact):"
+              f" {early}")
         return
     if args.mode == "check":
         passed = check_passed(rows, args.reach)
         print("CHECK PASSED" if passed else "CHECK FAILED: stopping before the evaluation", flush=True)
         sys.exit(0 if passed else 1)
 
+    valid = [r for r in rows if not r["sim_fault"]]
     summary = {"mode": args.mode, "episodes": len(rows), "seed": args.seed,
-               "success_rate": round(float(np.mean([r["success"] for r in rows])), 3),
+               "success_rate": round(float(np.mean([r["success"] for r in rows])), 3),  # headline: all episodes
+               "episodes_excl_sim_faults": len(valid),
+               "success_rate_excl_sim_faults": round(float(np.mean([r["success"] for r in valid])), 3) if valid else None,
+               "sim_faults": [r["episode_id"] for r in rows if r["sim_fault"]],
                "mean_steps": round(float(np.mean([r["steps"] for r in rows])), 1),
                "mean_return": round(float(np.mean([r["return"] for r in rows])), 3),
                "spawn_dist": args.spawn_dist, "reach": args.reach, "minutes": round((time.time() - start) / 60, 1)}

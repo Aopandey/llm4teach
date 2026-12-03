@@ -269,3 +269,11 @@ tail -1 results/runs/SimpleDoorKey/llm4teach_Qwen3-8B_sample/seed0/log.csv
   - The replay now resets the preceding evaluation episode before each variant, and checks the start against the check run's 5.22 m. This verifies the stationary failure from the original spawn.
   - Then a stand-still screen of all 50 episodes lists every episode that the force limit ends with the robot never moving.
 - **Accounting:** to be decided before the eval. See the proposal in the chat.
+
+**Replay job 12372905 (Dec 3): 35555 confirmed from its original 5.22 m spawn.** Standing still, the plant–drawer contact reaches 2.45e9 at step 2 and triggers `force_terminate`. Robot collisions are 0.
+
+**Accounting decided before the eval** (details in PLAN.md section 9):
+- **One frozen list** of confirmed early simulator faults, in `scripts/slurm/navpick_sim_faults.json`. An episode qualifies if, standing still, it hits `force_terminate` within 5 steps and the robot isn't in the triggering contact.
+- **Scores:** the headline is success over all 50; a second score excludes the listed faults.
+- **Smoke test:** a listed episode is replaced by the next valid one in the same scene.
+- **Still to do:** freeze the list from the 50-episode screen, then check, then eval.

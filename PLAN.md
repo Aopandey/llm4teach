@@ -227,6 +227,13 @@ The code differs from the paper in ways that matter. We follow the **code** for 
 - Habitat runs headless on the Explorer cluster (conda env), at reduced scale (section 13).
 - **Habitat pick runs to completion once it starts (Dec 3).** Pick is one scripted multi-step option: a magic grasp, then the task's arm controller brings the end effector back to rest (`pick_success` unchanged). After it grasps, it keeps control until it finishes, and only then is a new plan requested (call-and-return), in both scripted and teacher modes. MiniGrid, and Habitat's navigate, re-plan every step.
   - **Why:** once it holds the object, Qwen3-8B answers "no action" in all 10 samples. Re-planning every step would stop the pick halfway, with the arm short of rest.
+- **Habitat simulator faults: one frozen list, two scores (Dec 3, decided before any eval result).**
+  - **Rule:** an evaluation episode is a confirmed early simulator fault if, reset exactly as in the evaluation with the robot standing still, `force_terminate` fires within **5 steps** and the triggering contact does not involve the robot. A late stand-still failure alone never qualifies.
+  - **Example:** 35555 (plant against a chest-of-drawers drawer, 2.45e9 N at step 2) is confirmed from its original spawn.
+  - **Frozen list:** `scripts/slurm/navpick_sim_faults.json`, decided from the stand-still screen and committed. Check, scripted and teacher all read it and refuse to run without it.
+  - **Scores:** the headline is success over all 50 episodes; the second score excludes the listed faults. Both are reported for scripted and teacher alike.
+  - **Smoke test:** a listed episode is replaced by the next valid one in the same scene.
+  - **Unchanged:** the force limit and `pick_success`.
 
 ## 10. Risks and mitigations
 

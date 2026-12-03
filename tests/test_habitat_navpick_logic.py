@@ -70,10 +70,11 @@ class FakeEnv:
     """snap_gap: how far (x) the closest navigable floor point is from the object; > reach = unreachable."""
 
     def __init__(self, start, obj, max_steps=300, snap_gap=0.0, scenes=("sc_b", "sc_a", "sc_b", "sc_a", "sc_c"),
-                 ends_on_success=True, explode_scene=None):
+                 ends_on_success=True, explode_scene=None, spike_body=77):
         self.start, self.obj, self.max_steps, self.snap_gap = start, obj, max_steps, snap_gap
         self.ends_on_success = ends_on_success  # real habitat.Env: False (only its RL wrapper ends on success)
         self.explode_scene, self.reset_log = explode_scene, []  # explode_scene: force_terminate at step 2
+        self.spike_body = spike_body  # body in the spike contact: 77 = a scene object, 99 = the robot
         self.episodes = [types.SimpleNamespace(scene_id=f"data/replica_cad/configs/scenes/{s}.scene_instance.json",
                                                episode_id=str(i)) for i, s in enumerate(scenes)]
         self.current_episode, self.seeds = None, []
@@ -86,11 +87,7 @@ class FakeEnv:
             articulated_agent=FakeAgent(self.start), pathfinder=FakePathfinder(), grasp_mgr=FakeGrasp(),
             safe_snap_point=lambda p: np.array([p[0] - self.snap_gap, 0.0, p[2]]),  # floor point near the object
             scene_obj_ids=[7, 42], get_scene_pos=lambda: np.array([[0, 0, 0], self.obj], dtype=float),
-            get_physics_contact_points=lambda: [  # robot link 3 on the stage, the target object on the stage
-                types.SimpleNamespace(object_id_a=99, link_id_a=3, object_id_b=-1, link_id_b=-1,
-                                      normal_force=12.5, contact_distance=-0.01),
-                types.SimpleNamespace(object_id_a=42, link_id_a=-1, object_id_b=-1, link_id_b=-1,
-                                      normal_force=-3.0, contact_distance=0.0)],
+            get_physics_contact_points=self.contacts,
             get_rigid_object_manager=lambda: types.SimpleNamespace(
                 get_object_by_id=lambda i: types.SimpleNamespace(handle="002_master_chef_can") if i == 42 else None),
             get_articulated_object_manager=lambda: types.SimpleNamespace(get_object_by_id=lambda i: None))
@@ -100,6 +97,18 @@ class FakeEnv:
         self.exploding = bool(self.explode_scene and self.current_episode
                               and self.explode_scene in self.current_episode.scene_id)
         return {"head_depth": None}
+
+    def contacts(self):
+        """Robot link 3 on the stage, the target object on the stage; from step 2 in an exploding scene, a
+        2.45e9 N contact between spike_body and the stage."""
+        out = [types.SimpleNamespace(object_id_a=99, link_id_a=3, object_id_b=-1, link_id_b=-1,
+                                     normal_force=12.5, contact_distance=-0.01),
+               types.SimpleNamespace(object_id_a=42, link_id_a=-1, object_id_b=-1, link_id_b=-1,
+                                     normal_force=-3.0, contact_distance=0.0)]
+        if self.exploding and self.t >= 2:
+            out.append(types.SimpleNamespace(object_id_a=self.spike_body, link_id_a=-1, object_id_b=-1,
+                                             link_id_b=-1, normal_force=2.45e9, contact_distance=-0.025))
+        return out
 
     def step(self, action):
         args = action["action_args"]
@@ -262,8 +271,16 @@ def test_navmesh_check_flags_unreachable_objects():
     assert row["path_found"] and not row["reachable"] and row["goal_to_obj_m"] == 2.0
 
 
-def run_main(monkeypatch, tmp_path, mode, *extra, **env_kwargs):
+def write_faults(tmp_path, ids):
+    path = tmp_path / "scripts" / "slurm" / "navpick_sim_faults.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"faults": [{"episode_id": i} for i in ids]}))
+
+
+def run_main(monkeypatch, tmp_path, mode, *extra, faults=(), **env_kwargs):
     monkeypatch.setattr(hn, "REPO", tmp_path)  # results go to tmp_path/results/habitat
+    if faults is not None:
+        write_faults(tmp_path, faults)
     monkeypatch.setattr(hn, "make_env", lambda spawn, max_steps: FakeEnv(
         start=[0.0, 0.5, 0.0], obj=[3.0, 0.8, 0.0], max_steps=max_steps, **env_kwargs))
     monkeypatch.setattr(sys, "argv", ["habitat_navpick.py", "--mode", mode, "--episodes", "4", "--smoke", "2", *extra])
@@ -342,3 +359,57 @@ def test_screen_finds_episodes_ended_by_force_with_the_robot_still(monkeypatch, 
     assert all(r["noop_steps"] == "300" for r in rows if r["scene"] != "sc_b")
     out = capsys.readouterr().out
     assert f"SCREEN: {len(bad)}/4 evaluation episodes end by force_terminate with the robot standing still" in out
+
+
+# Fake evaluation set (4 of 5, seed 0): episode 1 and 3 in sc_a, 2 in sc_b, 4 in sc_c.
+
+def test_check_and_eval_refuse_to_run_without_the_frozen_fault_list(monkeypatch, tmp_path):
+    for mode in ("check", "scripted", "teacher"):
+        with pytest.raises(SystemExit) as exit_info:
+            run_main(monkeypatch, tmp_path, mode, faults=None)
+        assert "navpick_sim_faults.json is missing" in str(exit_info.value.code)
+
+
+def test_smoke_uses_the_next_valid_episode_in_the_same_scene(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit) as exit_info:
+        run_main(monkeypatch, tmp_path, "check", faults=["1"])
+    assert exit_info.value.code == 0
+    with (tmp_path / "results" / "habitat" / "navpick_check_episodes.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert [r["episode_id"] for r in rows if r["smoke_success"]] == ["3", "2"]  # 3 replaces 1 in sc_a
+    assert [r["sim_fault"] for r in rows] == ["1", "0", "0", "0"]
+
+
+def test_smoke_moves_to_the_next_scene_when_a_scene_has_no_valid_episode(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit):
+        run_main(monkeypatch, tmp_path, "check", faults=["1", "3"])
+    with (tmp_path / "results" / "habitat" / "navpick_check_episodes.csv").open() as f:
+        assert [r["episode_id"] for r in csv.DictReader(f) if r["smoke_success"]] == ["2", "4"]
+
+
+def test_summary_reports_all_episodes_first_and_then_without_frozen_faults(monkeypatch, tmp_path):
+    for mode in ("scripted", "teacher"):  # the faulty scene really fails, and both modes count it the same way
+        run_main(monkeypatch, tmp_path, mode, faults=["4"], explode_scene="sc_c")
+        summary = json.loads((tmp_path / "results" / "habitat" / f"navpick_{mode}_summary.json").read_text())
+        assert summary["episodes"] == 4 and summary["success_rate"] == 0.75
+        assert summary["episodes_excl_sim_faults"] == 3 and summary["success_rate_excl_sim_faults"] == 1.0
+        assert summary["sim_faults"] == ["4"]
+
+
+def test_screen_lists_only_early_faults_without_the_robot(monkeypatch, tmp_path, capsys):
+    run_main(monkeypatch, tmp_path, "screen", faults=None, explode_scene="sc_c")
+    out = capsys.readouterr().out
+    assert "EARLY FAULT CANDIDATES (force_terminate within 5 steps, robot not in the contact): ['4']" in out
+
+
+def test_robot_force_terminations_are_not_candidates(monkeypatch, tmp_path, capsys):
+    run_main(monkeypatch, tmp_path, "screen", faults=None, explode_scene="sc_c", spike_body=99)
+    out = capsys.readouterr().out
+    assert "SCREEN: 1/4" in out and "robot not in the contact): []" in out
+
+
+def test_late_force_terminations_are_not_candidates(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(hn, "EARLY_FAULT_STEPS", 1)  # the fake explodes at step 2: now "late"
+    run_main(monkeypatch, tmp_path, "screen", faults=None, explode_scene="sc_c")
+    out = capsys.readouterr().out
+    assert "SCREEN: 1/4" in out and "robot not in the contact): []" in out
