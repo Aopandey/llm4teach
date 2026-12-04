@@ -308,3 +308,11 @@ The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran 
   - **Force-limit terminations:** 35555, the sole frozen simulator fault, is necessarily one of the 12: every replay of it, moving or standing still, ended by `force_terminate` at step 2. Excluding it leaves 27 successes, 11 force-limit terminations and 11 empty-handed timeouts out of 49. The other 11 didn't happen with the robot standing still (the screen flagged only 35555), so they depend on the robot's motion. Their cause hasn't been diagnosed.
   - **"Timed out empty-handed":** the log records holding status only at the final step, so this says nothing about earlier grasps.
 - **Habitat RL training (Tier 2): still on hold.**
+
+## MiniGrid main grid at lr 3e-4 (job 12371683, Dec 3–4) 🔄 34/36 done
+
+- **Lines 3–4 failed** (SimpleDoorKey, HRL, seeds 0 and 1). Both were `SIGKILL`ed on node c3028 in the same second, after 3:13:56, at about 1.5 GB of the 6 GB requested. The cause is unconfirmed; two tasks on one node dying together suggests a node event rather than memory.
+- **Recovery:** the partial results are backed up, and both seeds were resubmitted with the original settings, excluding c3028.
+  - Each retry starts a fresh `log.csv` (`train.py` writes it with `"w"`).
+  - `model.pt` is saved only at the end, so `summarize.py` leaves these two runs out until the retries finish.
+- **Next:** once 36/36 complete, export the logs and run `summarize.py` (comparison `fig3_lr3e-4`).

@@ -371,3 +371,4 @@ Abstracts checked. Read the full papers before citing details.
 - This matches the paper's own App. A.7 remarks about post-removal "oscillation" and only 1 of 4 schedules working. **Critique point:** the result is fragile to hyperparameters the paper doesn't discuss.
 
 **Next:** re-run the main grid with lr 3e-4 for all methods, so the comparison stays fair: `scripts/slurm/rerun_lr3e-4.txt`, 36 runs of 10k iterations.
+- **Status (Dec 4):** job 12371683 finished 34/36. Tasks 3 and 4 (SimpleDoorKey HRL, seeds 0 and 1) were killed together on node c3028 (SIGKILL after 3:13:56, about 1.5 GB of 6 GB used; cause unconfirmed). Both are being rerun with the original settings, excluding c3028.
