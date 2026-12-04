@@ -309,10 +309,26 @@ The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran 
   - **"Timed out empty-handed":** the log records holding status only at the final step, so this says nothing about earlier grasps.
 - **Habitat RL training (Tier 2): still on hold.**
 
-## MiniGrid main grid at lr 3e-4 (job 12371683, Dec 3–4) 🔄 34/36 done
+## MiniGrid main grid at lr 3e-4 (jobs 12371683 + 12400443, Dec 3–4) ✅ 36/36 done
 
 - **Lines 3–4 failed** (SimpleDoorKey, HRL, seeds 0 and 1). Both were `SIGKILL`ed on node c3028 in the same second, after 3:13:56, at about 1.5 GB of the 6 GB requested. The cause is unconfirmed; two tasks on one node dying together suggests a node event rather than memory.
 - **Recovery:** the partial results are backed up, and both seeds were resubmitted with the original settings, excluding c3028.
   - Each retry starts a fresh `log.csv` (`train.py` writes it with `"w"`).
   - `model.pt` is saved only at the end, so `summarize.py` leaves these two runs out until the retries finish.
-- **Next:** once 36/36 complete, export the logs and run `summarize.py` (comparison `fig3_lr3e-4`).
+- **Complete (Dec 4):** retry job 12400443 finished both seeds. The exported archive holds 36 runs (4 tasks × 3 methods × 3 seeds), each at iteration 9999 with a DONE marker. They are in `results/runs/<task>/<method>_lr3e-4/`; the lr 1e-3 runs are untouched.
+- **Outputs:**
+  - `results/summary/fig3_lr3e-4.png`: Figure 3 style (return and success vs env steps, mean ± 1 std over 3 seeds, teacher removal marked). **This is the talk's Figure 3.**
+  - `results/summary/table3_lr.md` (and `.csv`, from `scripts/table3_lr.py`): lr 1e-3 vs lr 3e-4 at a matched env-step budget per task, each run's end of training next to the paper's Table 3, per-seed success around teacher removal, and the evaluation-setup differences.
+  - `comparisons.csv` and `final_performance.csv` gained rows only; all eight existing figures regenerate byte-identical.
+- **Results (end of training, mean over 3 seeds; paper in brackets):**
+
+  | Task | LLM4Teach 1e-3 | LLM4Teach 3e-4 | HRL 1e-3 | HRL 3e-4 | PPO 1e-3 / 3e-4 |
+  |---|---|---|---|---|---|
+  | SimpleDoorKey | 96% | **96%** (96.4%) | 99% | 99% (96.0%) | 7% / 4% (10.1%) |
+  | ColoredDoorKey | 6% | **96%** (94.0%) | 46% | **93%** (95.8%) | 7% / 2% (6.6%) |
+  | LavaDoorKey | 1% | **91%** (90.9%) | 61% | 61% (85.1%) | 1% / 1% (5.0%) |
+  | DivergedDoorKey | 1% | **95%** (93.1%) | 11% | 0% (98.0%) | 0% / 0% (1.9%) |
+
+  - **After teacher removal:** at lr 1e-3, all 9 Colored/Lava/Diverged seeds fall to 0% and end at 0–7%. At lr 3e-4, none collapses (worst drop 15 points), and all 9 end at 88–100%, above the Qwen3-8B teacher acting alone (28% / 73% / 66%).
+  - **Baselines:** the lower rate helped HRL only on ColoredDoorKey (46% → 93%, with 7.5–10.8M env steps instead of 22–27.5M). PPO stays near 0% at both rates, as in the paper.
+  - **Remaining gaps to the paper:** HRL on LavaDoorKey (61% vs 85.1%) and DivergedDoorKey (0–11% vs 98%). The cause is not diagnosed. Our runs stop at 10k iterations while the paper ran up to 20k on the harder tasks.
