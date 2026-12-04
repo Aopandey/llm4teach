@@ -331,4 +331,13 @@ The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran 
 
   - **After teacher removal:** at lr 1e-3, all 9 Colored/Lava/Diverged seeds fall to 0% and end at 0–7%. At lr 3e-4, none collapses (worst drop 15 points), and all 9 end at 88–100%, above the Qwen3-8B teacher acting alone (28% / 73% / 66%).
   - **Baselines:** the lower rate helped HRL only on ColoredDoorKey (46% → 93%, with 7.5–10.8M env steps instead of 22–27.5M). PPO stays near 0% at both rates, as in the paper.
-  - **Remaining gaps to the paper:** HRL on LavaDoorKey (61% vs 85.1%) and DivergedDoorKey (0–11% vs 98%). The cause is not diagnosed. Our runs stop at 10k iterations while the paper ran up to 20k on the harder tasks.
+  - **Training length:** the lr 1e-3 grid ran 10k iterations on SimpleDoorKey and 20k on the other three (the paper's protocol); the lr 3e-4 re-run ran 10k on all four. The learning-rate comparison therefore uses matched env-step budgets (`table3_lr.md`); the end-of-run values above are each run's own last 10 evaluations.
+  - **Remaining gaps to the paper:** HRL on LavaDoorKey (61% vs 85.1%) and DivergedDoorKey (0–11% vs 98%). The cause is not diagnosed. Run length alone doesn't explain it: HRL at lr 1e-3 ran the full 20k iterations on both tasks and still ended at 61% and 11%.
+  - **Correction (Dec 4):** an earlier note said our LavaDoorKey options avoid lava. They don't: as in the authors' code, the teacher's and HRL's options treat lava as walkable (a perfect planner over them gets 75.2%). Only the Phase 1 oracle row used lava-aware options. `table3_lr.md` is fixed.
+
+## Seminar deck (Dec 4) ✅ draft ready for rehearsal
+
+- **File:** [slides/LLM4Teach_seminar.pptx](slides/LLM4Teach_seminar.pptx), editable, built by [slides/build_deck.js](slides/build_deck.js) (pptxgenjs). 14 timed main slides, a backup index, 13 backup slides. Every slide has speaker notes; each main slide's notes start with its time cue.
+- **Timing:** the scripts total about 1,800 words, 13:55 at 130 words per minute, under the 15-minute limit. Intro 1:30, related work 1:20, problem 2:20, method 2:15, results 4:30, critical evaluation and conclusions 2:00. Results get the extra time because they carry 3 of the 10 rubric points.
+- **Checks:** passes the pptx skill's validator; every slide was rendered through PowerPoint and inspected.
+- **Still to do:** add your name to slide 1, rehearse with a timer, and decide whether to keep the dimmed return row on slide 8 (delete the shape "return row dimmer" to undo).

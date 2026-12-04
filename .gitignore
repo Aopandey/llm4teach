@@ -28,3 +28,6 @@ Thumbs.db
 
 # Slurm job logs
 logs/
+
+# Slide build (npm)
+slides/node_modules/
