@@ -342,4 +342,5 @@ The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran 
 - **Checks:** passes the pptx skill's validator; every slide was rendered through PowerPoint and inspected.
 - **Speaker notes:** in PowerPoint's Notes pane under each slide (View → Notes) and in Presenter View during the show; each script is split into paragraphs, and the file opens with the notes pane at a quarter of the window.
 - **Dec 8:** your name is on slide 1; slide 8's dimmed return row stays.
-- **Still to do:** confirm the talk date (the plan says "Tuesday, Dec 9", but Dec 9, 2026 is a Wednesday; slide 1 now says "December 9, 2026" without a weekday), and rehearse with a timer.
+- **Date confirmed:** the talk is Wednesday, Dec 9, 2026; slide 1 says "December 9, 2026".
+- **Still to do:** rehearse with a timer.

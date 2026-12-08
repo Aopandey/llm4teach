@@ -6,7 +6,7 @@
 
 **Authors' code (reference only):** https://github.com/ZJLAB-AMMI/LLM4Teach
 
-**Presentation + viva slot:** **Tuesday, Dec 9, 2026, 1:15 pm** (booked). Target: all results, slides and rehearsal done by **Dec 6**.
+**Presentation + viva slot:** **Wednesday, Dec 9, 2026, 1:15 pm** (booked). Target: all results, slides and rehearsal done by **Dec 6**.
 
 This is a living document. Update the phase checkboxes, the deviations log (§9) and the critique log (§11) as we go.
 
