@@ -50,6 +50,7 @@ pres.layout = "LAYOUT_WIDE";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.title = "LLM4Teach, re-implemented with small open LLMs";
 pres.subject = "CS 5100 research pathway seminar";
+pres.author = "Avinash Pandey";
 const C = pres.SchemeColor;
 const sh = pres.shapes;
 
@@ -198,7 +199,8 @@ function slideTitle() {
   text(s, paras([
     [r("Zhou, Hu, Zhao, Zhang & Liu, "), r("Large Language Model as a Policy Teacher for Training Reinforcement Learning Agents", { italic: true }), r(", IJCAI 2024")],
   ]), { x: MX, y: 3.85, w: 8.4, h: 1.0, fontSize: 18, color: DARK_MUTED });
-  text(s, "CS 5100 · Research-intensive pathway · Tuesday, December 9, 2026", { x: MX, y: 6.05, w: 8.4, h: 0.4, fontSize: 14, color: DARK_MUTED });
+  text(s, "Avinash Pandey", { x: MX, y: 5.45, w: 8.4, h: 0.45, fontSize: 22, bold: true, fontFace: HEAD, color: "FFFFFF" });
+  text(s, "CS 5100 · Research-intensive pathway · December 9, 2026", { x: MX, y: 6.0, w: 8.4, h: 0.4, fontSize: 14, color: DARK_MUTED });
   // teacher -> skills -> student chain
   const cx = 11.05, d = 0.95;
   [["comments", "Qwen3 teacher, 1.7B–8B", 1.25, HEX.dk2], ["tools", "Hand-built skills", 3.15, HEX.dk2], ["grad", "Small RL student", 5.05, HEX.accent1]]
@@ -208,7 +210,7 @@ function slideTitle() {
       if (i < 2) s.addShape(sh.LINE, { x: cx, y: y + d + 0.5, w: 0, h: 0.42, line: { color: DARK_MUTED, width: 1.5, endArrowType: "triangle" }, objectName: "chain arrow" });
     });
   notes(s, "[0:00–0:20 · 20 s] TITLE", `
-    Good afternoon. My paper is LLM4Teach, "Large Language Model as a Policy Teacher for Training RL Agents", IJCAI 2024.
+    Good afternoon, I'm Avinash Pandey. My paper is LLM4Teach, "Large Language Model as a Policy Teacher for Training RL Agents", IJCAI 2024.
     I re-implemented it from scratch with small open Qwen3 teachers instead of the paper's 130-billion-parameter ChatGLM.
     I'll show what reproduced, what didn't, and what I learned from the difference.`);
 }
@@ -872,7 +874,11 @@ function backupSlides() {
     PPO: ratio of new to old policy probabilities, clipped so a single update can't move a sample's probability too far in the direction of its advantage. The distillation term is forward KL from teacher to student; its gradient is a cross-entropy gradient weighted by the teacher's probabilities. After removal the teacher no longer anchors the policy, and with sparse reward an over-large step that drives success to zero leaves no learning signal.`);
 }
 
-/** pptxgenjs writes an <a:pPr> before every run; the schema allows one per paragraph, first. Keep the first. */
+/**
+ * Mend what pptxgenjs writes: an <a:pPr> before every run (the schema allows one per paragraph, first: keep
+ * the first); speaker notes as one run with raw line feeds (PowerPoint shows one paragraph: split them);
+ * a nearly closed notes pane (open it to a quarter of the window).
+ */
 async function oneParagraphPropsEach(file) {
   const fs = require("fs");
   const JSZip = require(require.resolve("jszip", { paths: [require.resolve("pptxgenjs")] }));
@@ -880,12 +886,18 @@ async function oneParagraphPropsEach(file) {
   const PPR = /<a:pPr\b[^>]*\/>|<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>/g;
   for (const name of Object.keys(zip.files).filter((n) => /^ppt\/(slides|slideLayouts|slideMasters|notesSlides)\/[^/]+\.xml$/.test(n))) {
     const xml = await zip.file(name).async("string");
-    const fixed = xml.replace(/<a:p>[\s\S]*?<\/a:p>/g, (p) => {
+    let fixed = xml.replace(/<a:p>[\s\S]*?<\/a:p>/g, (p) => {
       const props = p.match(PPR);
       return props ? "<a:p>" + props[0] + p.slice("<a:p>".length).replace(PPR, "") : p;
     });
+    if (name.startsWith("ppt/notesSlides/")) {
+      fixed = fixed.replace(/<a:p><a:r>(<a:rPr[^>]*\/>)<a:t>([^<]*)<\/a:t><\/a:r>(?:<a:endParaRPr[^>]*\/>)?<\/a:p>/, (m, rpr, t) => t.split(/\r?\n/)
+        .map((line) => (line ? `<a:p><a:r>${rpr}<a:t>${line}</a:t></a:r></a:p>` : `<a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p>`)).join(""));
+    }
     if (fixed !== xml) zip.file(name, fixed);
   }
+  const vp = "ppt/viewProps.xml";
+  zip.file(vp, (await zip.file(vp).async("string")).replace(' horzBarState="maximized"', "").replace(/<p:restoredTop sz="\d+"\/>/, '<p:restoredTop sz="75000"/>'));
   fs.writeFileSync(file, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
 }
 

@@ -340,4 +340,6 @@ The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran 
 - **File:** [slides/LLM4Teach_seminar.pptx](slides/LLM4Teach_seminar.pptx), editable, built by [slides/build_deck.js](slides/build_deck.js) (pptxgenjs). 14 timed main slides, a backup index, 13 backup slides. Every slide has speaker notes; each main slide's notes start with its time cue.
 - **Timing:** the scripts total about 1,800 words, 13:55 at 130 words per minute, under the 15-minute limit. Intro 1:30, related work 1:20, problem 2:20, method 2:15, results 4:30, critical evaluation and conclusions 2:00. Results get the extra time because they carry 3 of the 10 rubric points.
 - **Checks:** passes the pptx skill's validator; every slide was rendered through PowerPoint and inspected.
-- **Still to do:** add your name to slide 1, rehearse with a timer, and decide whether to keep the dimmed return row on slide 8 (delete the shape "return row dimmer" to undo).
+- **Speaker notes:** in PowerPoint's Notes pane under each slide (View → Notes) and in Presenter View during the show; each script is split into paragraphs, and the file opens with the notes pane at a quarter of the window.
+- **Dec 8:** your name is on slide 1; slide 8's dimmed return row stays.
+- **Still to do:** confirm the talk date (the plan says "Tuesday, Dec 9", but Dec 9, 2026 is a Wednesday; slide 1 now says "December 9, 2026" without a weekday), and rehearse with a timer.
