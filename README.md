@@ -27,7 +27,7 @@ Raw per-run logs (`results/runs/`) are not tracked. `scripts/summarize.py` and `
 
 Our numbers are the mean of 3 seeds, each scored on its last 100 test episodes. The paper reports asymptotic success over 1000 episodes with no seed variance. `table3_lr.md` lists the other setup differences.
 
-**Habitat Nav&Pick, Tier 1 (approved reduced scope).** The evaluation used 50 fixed episodes with scripted skills: path-planner navigation, a magic grasp, and the arm returned to rest. Qwen3-8B acting alone and the scripted policy matched on all 50 recorded episode outcomes, with 27 successes each. That is 27/50 = 54.0%, or 27/49 = 55.1% excluding one simulator fault frozen before the evaluation. Qwen picks the scripted option in every state it reaches, so 54% is the ceiling of the scripted skills, not a measure of the LLM. Tier 2, RL training in Habitat, was not run.
+**Habitat Nav&Pick, Tier 1 (approved reduced scope).** The evaluation used 50 fixed episodes with scripted skills: path-planner navigation, a magic grasp, and the arm returned to rest. Qwen3-8B acting alone and the scripted policy matched on all 50 recorded episode outcomes, with 27 successes each. That is 27/50 = 54.0%, or 27/49 = 55.1% excluding one simulator fault frozen before the evaluation. In this evaluation, Qwen selected the same sequence of skills as the hand-written policy. Tier 2, RL training in Habitat, was not run.
 
 ## Architecture
 
