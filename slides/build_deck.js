@@ -1,7 +1,8 @@
 "use strict";
 /*
- * Builds the 15-minute research-pathway seminar on the LLM4Teach re-implementation:
- * slides/LLM4Teach_seminar.pptx = 14 timed main slides with speaker notes, a divider, 13 backup slides.
+ * Builds the first draft of the research-pathway seminar on the LLM4Teach re-implementation:
+ * slides/LLM4Teach_seminar_draft.pptx = 14 timed main slides with speaker notes, a divider, 13 backup slides.
+ * The final 18-slide deck (slides/LLM4Teach_seminar.pptx) was revised by hand from this draft.
  *
  *   cd slides && npm install
  *   NODE_PATH=node_modules node build_deck.js <pptx skill>/scripts    # the skill's apply_theme.js sets the colours
@@ -19,7 +20,8 @@ const fa = require("react-icons/fa");
 const ROOT = path.resolve(__dirname, "..");
 const FIG = (name) => path.join(ROOT, "results", "summary", `${name}.png`);
 const ASSET = (name) => path.join(__dirname, "assets", name);
-const OUT = path.join(__dirname, "LLM4Teach_seminar.pptx");
+// The final deck, LLM4Teach_seminar.pptx, was revised by hand in PowerPoint; this rebuilds only the first draft.
+const OUT = path.join(__dirname, "LLM4Teach_seminar_draft.pptx");
 const SKILL_SCRIPTS = process.argv[2] || process.env.PPTX_SKILL_SCRIPTS;
 
 const THEME = {

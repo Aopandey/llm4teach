@@ -335,12 +335,12 @@ The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran 
   - **Remaining gaps to the paper:** HRL on LavaDoorKey (61% vs 85.1%) and DivergedDoorKey (0–11% vs 98%). The cause is not diagnosed. Run length alone doesn't explain it: HRL at lr 1e-3 ran the full 20k iterations on both tasks and still ended at 61% and 11%.
   - **Correction (Dec 4):** an earlier note said our LavaDoorKey options avoid lava. They don't: as in the authors' code, the teacher's and HRL's options treat lava as walkable (a perfect planner over them gets 75.2%). Only the Phase 1 oracle row used lava-aware options. `table3_lr.md` is fixed.
 
-## Seminar deck (Dec 4) ✅ draft ready for rehearsal
+## Seminar deck (Dec 4–10) ✅ final
 
-- **File:** [slides/LLM4Teach_seminar.pptx](slides/LLM4Teach_seminar.pptx), editable, built by [slides/build_deck.js](slides/build_deck.js) (pptxgenjs). 14 timed main slides, a backup index, 13 backup slides. Every slide has speaker notes; each main slide's notes start with its time cue.
+- **Final deck (Dec 10):** [slides/LLM4Teach_seminar.pptx](slides/LLM4Teach_seminar.pptx) is your revised 18-slide version with your speaker notes (11 main slides, 7 backup). The README now points reviewers to it, to the final figure and table, and to the Habitat result, and answers the architecture question.
+- **First draft:** [slides/build_deck.js](slides/build_deck.js) (pptxgenjs) built the 28-slide draft described below. It now writes `slides/LLM4Teach_seminar_draft.pptx`, so it can't overwrite the final deck.
 - **Timing:** the scripts total about 1,800 words, 13:55 at 130 words per minute, under the 15-minute limit. Intro 1:30, related work 1:20, problem 2:20, method 2:15, results 4:30, critical evaluation and conclusions 2:00. Results get the extra time because they carry 3 of the 10 rubric points.
 - **Checks:** passes the pptx skill's validator; every slide was rendered through PowerPoint and inspected.
 - **Speaker notes:** in PowerPoint's Notes pane under each slide (View → Notes) and in Presenter View during the show; each script is split into paragraphs, and the file opens with the notes pane at a quarter of the window.
 - **Dec 8:** your name is on slide 1; slide 8's dimmed return row stays.
 - **Date confirmed:** the talk is Wednesday, Dec 9, 2026; slide 1 says "December 9, 2026".
-- **Still to do:** rehearse with a timer.
