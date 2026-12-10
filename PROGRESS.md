@@ -295,7 +295,7 @@ The check passed first: 5/5 smoke episodes, `CHECK PASSED`. Then both modes ran 
   - **Next to the object, holding nothing:** "pick". The scripted plan's navigate stops first at the same 1.2 m, so it also picks.
   - **Holding the object:** never asked, because the running pick finishes first.
 
-  With identical resets and deterministic physics, the two runs were expected to match, and they do on every recorded field. So Qwen matched the scripted policy using the shared skills, and that's by construction. It shows the 8B teacher picks the right option in both decision states. It can't separate the LLM from the scripted controller: the 54% is the ceiling of the scripted skills.
+  With identical resets and deterministic physics, the two runs were expected to match, and they do on every recorded field. So Qwen matched the scripted policy using the shared skills, and that's by construction. It shows the 8B teacher picks the right option in both decision states. In this evaluation, Qwen selected the same sequence of skills as the hand-written policy.
 - **Failure breakdown: confirmed** (job 12373581). It's the same in both modes:
 
   | End reason | Scripted | Qwen3-8B |
